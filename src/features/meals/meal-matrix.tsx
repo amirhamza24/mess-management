@@ -31,7 +31,7 @@ export function MealMatrix({
   highlightMemberId?: string
   onDayClick?: (iso: string) => void
 }) {
-  const { t, num, weekday, digits } = useI18n()
+  const { localName, t, num, weekday, digits } = useI18n()
   const days = daysInMonth(cycle.year, cycle.month)
   const today = todayISO()
   const pad = (n: number) => String(n).padStart(2, "0")
@@ -113,8 +113,8 @@ export function MealMatrix({
                   )}
                 >
                   <span className="flex items-center gap-2">
-                    <MemberAvatar name={m.full_name} src={m.avatar_url} className="size-6 text-[0.6rem]" />
-                    <span className="max-w-32 truncate">{m.full_name}</span>
+                    <MemberAvatar name={localName(m)} src={m.avatar_url} className="size-6 text-[0.6rem]" />
+                    <span className="max-w-32 truncate">{localName(m)}</span>
                     {mine && <span className="text-[0.65rem] font-normal text-primary">({t("common.you")})</span>}
                   </span>
                 </th>

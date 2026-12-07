@@ -23,6 +23,7 @@ export function useMonthlyMembers(cycleId: string | undefined) {
 export interface CycleMember {
   id: string
   full_name: string
+  full_name_bn: string | null
   avatar_url: string | null
   status: MonthlyMember["status"]
 }
@@ -42,6 +43,7 @@ export function useCycleMembers(cycleId: string | undefined) {
         return {
           id: mm.member_id,
           full_name: r?.full_name ?? "—",
+          full_name_bn: r?.full_name_bn ?? null,
           avatar_url: r?.avatar_url ?? null,
           status: mm.status,
         }

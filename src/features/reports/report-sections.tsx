@@ -15,9 +15,8 @@ export function useMonthlyReportRows(s: CycleSummary) {
     { label: t("reports.totalMeals"), value: num(s.total_meals, 1) },
     { label: t("reports.foodExpense"), value: money(s.food_total) },
     { label: t("reports.mealRate"), value: money(s.meal_rate, { fixed: true }) },
-    { label: t("reports.houseRent"), value: money(s.rent_total) },
     { label: t("reports.otherExpenses"), value: money(s.other_total) },
-    { label: t("reports.totalPayments"), value: money(s.total_paid), tone: "success" },
+    { label: t("reports.totalPayments"), value: money(s.total_deposit), tone: "success" },
     { label: t("reports.totalDue"), value: money(s.total_due), tone: "danger" },
     { label: t("reports.totalAdvance"), value: money(s.total_advance), tone: "success" },
   ] as { label: string; value: string; tone?: "success" | "danger" }[]
@@ -69,7 +68,7 @@ function ExpenseSection({ title, rows, total }: { title: string; rows: { label: 
   )
 }
 
-/** Food, rent, utilities and other expenses — kept as separate accounts. */
+/** Food, utilities and other expenses — kept as separate accounts. House rent has its own page. */
 export function ExpenseReportTable({ s }: { s: CycleSummary }) {
   const { t, money } = useI18n()
   const utilities = s.other_by_category.filter((c) => UTILITIES.includes(c.category))
@@ -83,7 +82,6 @@ export function ExpenseReportTable({ s }: { s: CycleSummary }) {
         rows={s.food_by_category.map((c) => ({ label: t(`foodCategories.${c.category}` as TKey), amount: c.amount }))}
         total={s.food_total}
       />
-      <ExpenseSection title={t("reports.houseRent")} rows={[]} total={s.rent_total} />
       <ExpenseSection
         title={t("reports.utilities")}
         rows={utilities.map((c) => ({ label: t(`otherCategories.${c.category}` as TKey), amount: c.amount }))}
@@ -97,7 +95,7 @@ export function ExpenseReportTable({ s }: { s: CycleSummary }) {
       <tbody>
         <tr className="border-t-2 bg-accent/60 text-base font-bold">
           <td className="px-4 py-3">{t("reports.grandTotal")}</td>
-          <td className="tabular px-4 py-3 text-right">{money(s.food_total + s.rent_total + s.other_total)}</td>
+          <td className="tabular px-4 py-3 text-right">{money(s.food_total + s.other_total)}</td>
         </tr>
       </tbody>
     </table>

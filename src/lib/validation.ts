@@ -96,6 +96,7 @@ export const rejectMessSchema = z.object({ reason: optionalText(500) })
 
 export const memberSchema = z.object({
   full_name: text().min(2, "validation.nameMin"),
+  full_name_bn: optionalText(80),
   email: optionalEmail,
   phone: optionalPhone,
   joined_at: isoDateSchema,
@@ -110,7 +111,7 @@ export const profileSchema = z.object({
 
 export const foodExpenseSchema = z.object({
   date: isoDateSchema,
-  paid_by: z.string(),
+  paid_by: z.string().min(1, "validation.buyerRequired"),
   category: z.enum(FOOD_CATEGORIES, { message: "validation.required" }),
   description: optionalText(200),
   amount: amountSchema,

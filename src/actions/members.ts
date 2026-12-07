@@ -29,6 +29,7 @@ export async function createMember(
       data: {
         mess_id: ctx.mess.id,
         full_name: data.full_name,
+        full_name_bn: nullIfEmpty(data.full_name_bn),
         email: nullIfEmpty(data.email)?.toLowerCase() ?? null,
         phone: nullIfEmpty(data.phone),
         joined_at: toDbDate(data.joined_at),
@@ -48,6 +49,7 @@ export async function updateMember(memberId: string, values: z.input<typeof memb
       where: { id: memberId },
       data: {
         full_name: data.full_name,
+        full_name_bn: nullIfEmpty(data.full_name_bn),
         email: nullIfEmpty(data.email)?.toLowerCase() ?? null,
         phone: nullIfEmpty(data.phone),
         joined_at: toDbDate(data.joined_at),

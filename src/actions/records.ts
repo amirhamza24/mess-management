@@ -1,5 +1,6 @@
 "use server"
 
+import { MESS_FUND } from "@/lib/constants"
 import { z } from "zod"
 import { db } from "@/server/db"
 import { run } from "@/server/errors"
@@ -67,7 +68,7 @@ export async function saveExpense(
     const data = kind === "food" ? parse(foodExpenseSchema, values) : parse(otherExpenseSchema, values)
     const cycle = await openCycle(cycleId, ctx.mess.id)
     assertDateInCycle(cycle, data.date)
-    const paidBy = nullIfEmpty(data.paid_by)
+    const paidBy = data.paid_by === MESS_FUND ? null : nullIfEmpty(data.paid_by)
     await assertMembersInCycle(cycleId, [paidBy])
     const row = {
       date: toDbDate(data.date),

@@ -184,19 +184,21 @@ model MessActivity {
 /// Membership of a person in a mess (the "MessMember"). May exist without an
 /// app account (user_id null). A user belongs to at most one mess.
 model Member {
-  id         String       @id @default(uuid())
-  mess_id    String
-  user_id    String?      @unique
-  role       Role         @default(member)
-  full_name  String
-  email      String?
-  phone      String?
-  avatar_url String?
-  status     MemberStatus @default(active)
-  joined_at  DateTime     @default(now()) @db.Date
-  left_at    DateTime?    @db.Date
-  created_at DateTime     @default(now())
-  updated_at DateTime     @updatedAt
+  id           String       @id @default(uuid())
+  mess_id      String
+  user_id      String?      @unique
+  role         Role         @default(member)
+  full_name    String
+  /// Optional Bangla spelling of the name, shown when the UI language is Bangla.
+  full_name_bn String?
+  email        String?
+  phone        String?
+  avatar_url   String?
+  status       MemberStatus @default(active)
+  joined_at    DateTime     @default(now()) @db.Date
+  left_at      DateTime?    @db.Date
+  created_at   DateTime     @default(now())
+  updated_at   DateTime     @updatedAt
 
   mess            Mess            @relation(fields: [mess_id], references: [id], onDelete: Cascade)
   user            User?           @relation(fields: [user_id], references: [id], onDelete: SetNull)

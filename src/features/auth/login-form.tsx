@@ -46,6 +46,7 @@ export function LoginForm() {
       else toast.error(t(errorKey(result.error)))
       return
     }
+    toast.success(t("auth.loginSuccess"))
     const next = params.get("next")
     router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard")
     router.refresh()

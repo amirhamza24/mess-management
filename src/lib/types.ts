@@ -121,6 +121,7 @@ export interface MessMember {
   id: string
   user_id: string | null
   full_name: string
+  full_name_bn?: string | null
   email: string | null
   phone: string | null
   avatar_url: string | null
@@ -137,6 +138,7 @@ export interface MessMember {
 export interface RosterMember {
   id: string
   full_name: string
+  full_name_bn?: string | null
   avatar_url: string | null
   role: MemberRole
   status: MemberStatus
@@ -217,6 +219,7 @@ export interface OtherExpense {
 export interface SettlementRow {
   member_id: string
   full_name: string
+  full_name_bn?: string | null
   avatar_url: string | null
   status: MonthlyMemberStatus
   meals: number
@@ -225,6 +228,11 @@ export interface SettlementRow {
   rent_paid: number
   other_share: number
   total_cost: number
+  /** Bazar this member bought with their own money (credited). */
+  bazar: number
+  /** Mess payments (deposits). */
+  deposit: number
+  /** bazar + deposit */
   paid: number
   /** total_cost − paid. Positive = due, negative = advance. */
   balance: number
@@ -248,10 +256,13 @@ export interface CycleSummary {
   other_share: number
   member_count: number
   total_paid: number
+  total_bazar: number
+  total_deposit: number
+  bazar_unassigned: number
   total_due: number
   total_advance: number
   food_by_category: CategoryAmount<FoodCategory>[]
   other_by_category: CategoryAmount<OtherCategory>[]
-  /** Managers get every member; members only their own row. */
+  /** Every member of the month (visible to all members of the mess). */
   members: SettlementRow[]
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { Calculator, Home, ImageDown, Receipt, Scale, UtensilsCrossed } from "lucide-react"
+import { Calculator, ImageDown, Scale, UtensilsCrossed } from "lucide-react"
 import { useState } from "react"
 import { ErrorState } from "@/components/common/error-state"
 import { EmptyState } from "@/components/common/empty-state"
@@ -13,7 +13,6 @@ import { useI18n } from "@/components/providers/i18n-provider"
 import { MonthActions, MonthStatusBadge } from "@/features/cycles/month-actions"
 import { MonthGate } from "@/features/cycles/month-gate"
 import { useMess } from "@/features/mess/mess-provider"
-import type { TKey } from "@/i18n"
 import type { CycleSummary, MonthlyCycle, SettlementRow } from "@/lib/types"
 import { MemberHisabDialog } from "./member-hisab-dialog"
 import { useCycleSummary } from "./queries"
@@ -40,8 +39,8 @@ export function AccountsPage() {
 function AccountsSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-5">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, i) => (
+      <div className="grid grid-cols-1 gap-4">
+        {Array.from({ length: 1 }, (_, i) => (
           <Card key={i} className="gap-4 p-5 shadow-xs">
             <Skeleton className="h-5 w-32" />
             <Skeleton className="h-8 w-28" />
@@ -85,24 +84,25 @@ function AccountsContent({ cycle }: { cycle: MonthlyCycle }) {
   )
 }
 
-function Line({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
+function Figure({ label, value, primary }: { label: string; value: React.ReactNode; primary?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-3 text-sm">
-      <span className={strong ? "font-semibold" : "text-muted-foreground"}>{label}</span>
-      <span className={strong ? "tabular font-semibold" : "tabular"}>{value}</span>
+    <div className={primary ? "rounded-lg bg-accent px-4 py-3" : "rounded-lg bg-muted/60 px-4 py-3"}>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className={primary ? "tabular text-2xl font-semibold tracking-tight text-primary" : "tabular text-2xl font-semibold tracking-tight"}>
+        {value}
+      </p>
     </div>
   )
 }
 
 function AccountsBody({ summary: s, cycle }: { summary: CycleSummary; cycle: MonthlyCycle }) {
   const { t, money, num } = useI18n()
-  const { isManager, memberId, mess } = useMess()
+  const { memberId, mess } = useMess()
   const [selected, setSelected] = useState<SettlementRow | null>(null)
-  const myRow = s.members.find((m) => m.member_id === memberId)
 
   return (
     <div className="grid grid-cols-1 gap-5">
-      <Stagger className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <Stagger className="grid grid-cols-1 gap-4">
         {/* MEAL ACCOUNT — food expenses only */}
         <StaggerItem>
           <Card className="h-full gap-4 shadow-xs">
@@ -115,71 +115,12 @@ function AccountsBody({ summary: s, cycle }: { summary: CycleSummary; cycle: Mon
               </CardTitle>
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-3">
-              <div>
-                <p className="text-xs text-muted-foreground">{t("accounts.mealRate")}</p>
-                <p className="tabular text-3xl font-semibold tracking-tight text-primary">{money(s.meal_rate, { fixed: true })}</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Figure label={t("accounts.totalFood")} value={money(s.food_total)} />
+                <Figure label={t("accounts.totalMeals")} value={num(s.total_meals, 1)} />
+                <Figure label={t("accounts.mealRate")} value={money(s.meal_rate, { fixed: true })} primary />
               </div>
-              <Line label={t("accounts.totalFood")} value={money(s.food_total)} />
-              <Line label={t("accounts.totalMeals")} value={num(s.total_meals, 1)} />
               <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">{t("accounts.formula")}</p>
-            </CardContent>
-          </Card>
-        </StaggerItem>
-
-        {/* HOUSE RENT ACCOUNT */}
-        <StaggerItem>
-          <Card className="h-full gap-4 shadow-xs">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-warning-soft text-warning">
-                  <Home className="size-4" />
-                </span>
-                {t("accounts.rentAccount")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-3">
-              <div>
-                <p className="text-xs text-muted-foreground">{t("accounts.totalRent")}</p>
-                <p className="tabular text-3xl font-semibold tracking-tight">{money(s.rent_total)}</p>
-              </div>
-              <p className="text-xs font-medium text-muted-foreground">{t("accounts.memberWiseRent")}</p>
-              <div className="scrollbar-thin grid max-h-40 gap-2 overflow-y-auto">
-                {s.members.map((m) => (
-                  <Line key={m.member_id} label={m.full_name} value={money(m.rent)} />
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </StaggerItem>
-
-        {/* OTHER EXPENSE ACCOUNT */}
-        <StaggerItem>
-          <Card className="h-full gap-4 shadow-xs">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                  <Receipt className="size-4" />
-                </span>
-                {t("accounts.otherAccount")}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-3">
-              <div>
-                <p className="text-xs text-muted-foreground">{t("accounts.totalOther")}</p>
-                <p className="tabular text-3xl font-semibold tracking-tight">{money(s.other_total)}</p>
-              </div>
-              {s.other_by_category.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t("accounts.noOther")}</p>
-              ) : (
-                <div className="grid gap-2">
-                  {s.other_by_category.map((c) => (
-                    <Line key={c.category} label={t(`otherCategories.${c.category}` as TKey)} value={money(c.amount)} />
-                  ))}
-                </div>
-              )}
-              <div className="border-t pt-2">
-                <Line label={t("accounts.sharePerMember")} value={money(s.other_share)} strong />
-              </div>
             </CardContent>
           </Card>
         </StaggerItem>
@@ -190,7 +131,7 @@ function AccountsBody({ summary: s, cycle }: { summary: CycleSummary; cycle: Mon
         <CardHeader className="border-b py-4">
           <CardTitle className="flex items-center gap-2">
             <Scale className="size-4 text-primary" />
-            {t(isManager ? "accounts.settlement" : "accounts.mySettlement")}
+            {t("accounts.settlement")}
           </CardTitle>
           <CardDescription>{t("accounts.settlementDesc")}</CardDescription>
           {s.members.length > 0 && (
@@ -201,23 +142,17 @@ function AccountsBody({ summary: s, cycle }: { summary: CycleSummary; cycle: Mon
         </CardHeader>
         {s.members.length === 0 ? (
           <EmptyState icon={Calculator} title={t("empty.noData")} className="py-10" />
-        ) : isManager ? (
+        ) : (
           <>
             <div className="hidden lg:block">
-              <SettlementTable rows={s.members} onSelect={setSelected} />
+              <SettlementTable rows={s.members} mealRate={s.meal_rate} highlightId={memberId} onSelect={setSelected} />
             </div>
             <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:hidden">
               {s.members.map((r) => (
-                <SettlementCard key={r.member_id} row={r} onSelect={setSelected} />
+                <SettlementCard key={r.member_id} row={r} mealRate={s.meal_rate} onSelect={setSelected} />
               ))}
             </div>
           </>
-        ) : myRow ? (
-          <div className="p-4">
-            <SettlementCard row={myRow} className="max-w-md" onSelect={setSelected} />
-          </div>
-        ) : (
-          <EmptyState icon={Calculator} title={t("empty.noData")} className="py-10" />
         )}
       </Card>
 

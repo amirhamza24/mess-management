@@ -33,7 +33,7 @@ export function DeleteMemberDialog({
   onClose: () => void
   onDeleted?: () => void
 }) {
-  const { t } = useI18n()
+  const { localName, t } = useI18n()
   const queryClient = useQueryClient()
   const { refreshMess } = useMess()
   const [typed, setTyped] = useState("")
@@ -51,7 +51,7 @@ export function DeleteMemberDialog({
     const error = errOf(await deleteMember(member.id))
     setPending(false)
     if (error) return void toast.error(t(errorKey(error)))
-    toast.success(t("members.deletedToast", { name: member.full_name }))
+    toast.success(t("members.deletedToast", { name: localName(member) }))
     close()
     onDeleted?.()
     await Promise.all([refreshMess(), queryClient.invalidateQueries()])
@@ -65,7 +65,7 @@ export function DeleteMemberDialog({
             <span className="flex size-8 items-center justify-center rounded-full bg-danger-soft text-destructive">
               <TriangleAlert className="size-4" />
             </span>
-            {member ? t("members.deleteTitle", { name: member.full_name }) : ""}
+            {member ? t("members.deleteTitle", { name: localName(member) }) : ""}
           </AlertDialogTitle>
           <AlertDialogDescription>{t("members.deleteWarning")}</AlertDialogDescription>
         </AlertDialogHeader>

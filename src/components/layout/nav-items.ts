@@ -3,14 +3,12 @@ import {
   FileBarChart2,
   Home,
   LayoutDashboard,
-  Receipt,
   Settings,
   ShoppingBasket,
   UserCheck,
   UserCircle2,
   Users,
   UtensilsCrossed,
-  Wallet,
   type LucideIcon,
 } from "lucide-react"
 import type { TKey } from "@/i18n"
@@ -30,9 +28,7 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/users", label: "nav.users", icon: UserCheck, managerOnly: true },
   { href: "/meals", label: "nav.meals", icon: UtensilsCrossed, monthly: true },
   { href: "/bazar", label: "nav.bazar", icon: ShoppingBasket, monthly: true },
-  { href: "/payments", label: "nav.payments", icon: Wallet, monthly: true },
   { href: "/rent", label: "nav.rent", icon: Home, monthly: true },
-  { href: "/expenses", label: "nav.expenses", icon: Receipt, monthly: true },
   { href: "/accounts", label: "nav.accounts", icon: Calculator, monthly: true },
   { href: "/reports", label: "nav.reports", icon: FileBarChart2, monthly: true },
 ]

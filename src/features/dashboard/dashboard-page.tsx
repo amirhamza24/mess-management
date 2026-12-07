@@ -130,7 +130,7 @@ function DashboardContent({ cycle }: { cycle: MonthlyCycle }) {
 }
 
 function ManagerDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary }) {
-  const { t, money, num } = useI18n()
+  const { localName, t, money, num } = useI18n()
   const food = useExpenses("food", cycle.id)
   const other = useExpenses("other", cycle.id)
 
@@ -142,7 +142,7 @@ function ManagerDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary }
     { icon: Calculator, label: t("dashboard.mealRate"), value: s.meal_rate, format: (n: number) => money(n, { fixed: true }), tone: "primary" as const },
     { icon: Home, label: t("dashboard.houseRent"), value: s.rent_total, format: fmtMoney },
     { icon: Receipt, label: t("dashboard.otherExpense"), value: s.other_total, format: fmtMoney },
-    { icon: Wallet, label: t("dashboard.totalPayments"), value: s.total_paid, format: fmtMoney, tone: "success" as const },
+    { icon: Wallet, label: t("dashboard.totalPayments"), value: s.total_deposit, format: fmtMoney, tone: "success" as const },
     { icon: TrendingDown, label: t("dashboard.totalDue"), value: s.total_due, format: fmtMoney, tone: "danger" as const },
   ]
 
@@ -161,7 +161,7 @@ function ManagerDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary }
     ]
   }, [s, t])
 
-  const meals = s.members.map((m) => ({ name: m.full_name, meals: m.meals }))
+  const meals = s.members.map((m) => ({ name: localName(m), meals: m.meals }))
 
   const trend = useMemo(() => {
     const weeks = Array.from({ length: 5 }, (_, i) => ({ week: t("dashboard.week", { n: num(i + 1) }), food: 0, other: 0 }))
@@ -295,7 +295,6 @@ function MemberDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary })
         <Card className="gap-0 shadow-xs">
           <CardHeader className="flex-row items-center justify-between border-b pb-3">
             <CardTitle className="text-sm">{t("dashboard.recentPayments")}</CardTitle>
-            <Link href="/payments" className="text-xs font-medium text-primary hover:underline">{t("dashboard.viewAll")}</Link>
           </CardHeader>
           <CardContent className="p-0">
             {payments.isPending ? (

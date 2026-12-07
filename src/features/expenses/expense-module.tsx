@@ -256,7 +256,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                           </span>
                         </TableCell>
                         <TableCell className="max-w-48 truncate text-muted-foreground">{r.description || "—"}</TableCell>
-                        <TableCell className="text-muted-foreground">{r.paid_by ? nameOf(r.paid_by) : "—"}</TableCell>
+                        <TableCell className="text-muted-foreground">{r.paid_by ? nameOf(r.paid_by) : kind === "food" ? t("bazar.messFund") : "—"}</TableCell>
                         <TableCell className="max-w-40 truncate text-muted-foreground">{r.note || "—"}</TableCell>
                         <TableCell className="tabular text-right font-semibold">{money(r.amount)}</TableCell>
                         {canEdit && <TableCell className="pr-4 text-right">{rowMenu(r)}</TableCell>}

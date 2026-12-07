@@ -21,6 +21,13 @@ interface I18nContextValue {
   weekday: (iso: string) => string
   monthName: (year: number, month: number) => string
   digits: (text: string | number) => string
+  /** Member name in the UI language: the Bangla spelling when set and the UI is Bangla. */
+  localName: (m: Named | null | undefined) => string
+}
+
+export interface Named {
+  full_name: string
+  full_name_bn?: string | null
 }
 
 const I18nContext = createContext<I18nContextValue | null>(null)
@@ -46,6 +53,7 @@ export function I18nProvider({ initialLang, children }: { initialLang: Lang; chi
       weekday: (iso) => formatWeekday(iso, lang),
       monthName: (year, month) => formatMonth(year, month, lang),
       digits: (text) => localizeDigits(String(text), lang),
+      localName: (m) => (!m ? "—" : lang === "bn" && m.full_name_bn?.trim() ? m.full_name_bn.trim() : m.full_name),
     }),
     [lang, setLang]
   )

@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { createContext, useCallback, useContext, useMemo, useState } from "react"
+import { useI18n } from "@/components/providers/i18n-provider"
 import { query } from "@/lib/api"
 import { qk } from "@/lib/query-keys"
 import type { MemberRole, MonthlyCycle, MyMess, PlatformRole, RosterMember, UserStatus } from "@/lib/types"
@@ -117,8 +118,9 @@ export function useMess() {
 /** Name lookup for member ids (works for managers and members via the roster). */
 export function useMemberNames() {
   const { roster } = useMess()
+  const { localName } = useI18n()
   return useMemo(() => {
-    const map = new Map(roster.map((m) => [m.id, m.full_name]))
+    const map = new Map(roster.map((m) => [m.id, localName(m)]))
     return (id: string | null | undefined) => (id ? map.get(id) ?? "—" : "—")
-  }, [roster])
+  }, [roster, localName])
 }

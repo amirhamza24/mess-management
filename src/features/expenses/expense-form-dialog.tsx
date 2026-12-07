@@ -18,6 +18,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/common/date-picker"
+import { MESS_FUND } from "@/lib/constants"
 import { Textarea } from "@/components/ui/textarea"
 import { useConfirmSave } from "@/components/providers/confirm-provider"
 import { useI18n } from "@/components/providers/i18n-provider"
@@ -49,7 +51,7 @@ export function ExpenseFormDialog({
   onOpenChange: (open: boolean) => void
   expense?: ExpenseRow | null
 }) {
-  const { t, monthName } = useI18n()
+  const { localName, t, monthName } = useI18n()
   const confirmSave = useConfirmSave()
   const cfg = EXPENSE_KINDS[kind]
   const invalidate = useInvalidateCycle()
@@ -79,7 +81,7 @@ export function ExpenseFormDialog({
       expense
         ? {
             date: expense.date,
-            paid_by: expense.paid_by ?? "",
+            paid_by: expense.paid_by ?? (cfg.paidByRequired ? MESS_FUND : ""),
             category: expense.category as Values["category"],
             description: expense.description ?? "",
             amount: String(toNumber(expense.amount)),
@@ -109,9 +111,12 @@ export function ExpenseFormDialog({
   }
 
   const categoryOptions = cfg.categories.map((c) => ({ value: c, label: t(`${cfg.categoryPrefix}.${c}` as TKey) }))
+  // Bazar needs a buyer, so it has no "Not selected" choice.
   const memberOptions = [
-    { value: "", label: t("common.noneSelected") },
-    ...members.map((m) => ({ value: m.id, label: m.full_name })),
+    ...(cfg.paidByRequired
+      ? [{ value: MESS_FUND, label: t("bazar.messFund") }]
+      : [{ value: "", label: t("common.noneSelected") }]),
+    ...members.map((m) => ({ value: m.id, label: localName(m) })),
   ]
 
   return (
@@ -124,13 +129,19 @@ export function ExpenseFormDialog({
         <form id="expense-form" onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={t("common.date")} htmlFor="e-date" error={errors.date?.message}>
-              <Input
-                id="e-date"
-                type="date"
-                min={monthStartISO(cycle.year, cycle.month)}
-                max={monthEndISO(cycle.year, cycle.month)}
-                aria-invalid={!!errors.date}
-                {...form.register("date")}
+              <Controller
+                control={form.control}
+                name="date"
+                render={({ field }) => (
+                  <DatePicker
+                    id="e-date"
+                    value={field.value}
+                    onChange={field.onChange}
+                    min={monthStartISO(cycle.year, cycle.month)}
+                    max={monthEndISO(cycle.year, cycle.month)}
+                    invalid={!!errors.date}
+                  />
+                )}
               />
             </Field>
             <Field label={t("common.category")} htmlFor="e-category" error={errors.category?.message}>
@@ -166,7 +177,13 @@ export function ExpenseFormDialog({
                 />
               </div>
             </Field>
-            <Field label={t(cfg.paidByLabel)} htmlFor="e-paid-by" optional>
+            <Field
+              label={t(cfg.paidByLabel)}
+              htmlFor="e-paid-by"
+              optional={!cfg.paidByRequired}
+              error={errors.paid_by?.message}
+              hint={cfg.paidByRequired ? t("bazar.buyerHint") : undefined}
+            >
               <Controller
                 control={form.control}
                 name="paid_by"
@@ -177,6 +194,7 @@ export function ExpenseFormDialog({
                     onChange={field.onChange}
                     options={memberOptions}
                     placeholder={t("common.selectMember")}
+                    invalid={!!errors.paid_by}
                   />
                 )}
               />

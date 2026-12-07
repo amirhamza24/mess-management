@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/common/empty-state"
 import { MemberAvatar } from "@/components/common/member-avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/common/date-picker"
 import { useConfirmSave } from "@/components/providers/confirm-provider"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { useInvalidateCycle } from "@/features/accounts/queries"
@@ -103,7 +103,7 @@ function MealInput({
         </button>
       </div>
       {/* Guest / extra meal indicator: any value above 1 for a slot */}
-      <span className={cn("h-4 text-[0.65rem] font-medium", invalid ? "text-destructive" : "text-primary")}>
+      <span className={cn("h-4 whitespace-nowrap text-[0.65rem] leading-4 font-medium",invalid ? "text-destructive" : "text-primary")}>
         {invalid ? t("meals.invalidValue") : n > 1 ? t("meals.extra", { n: num(n - 1, 1) }) : ""}
       </span>
     </div>
@@ -125,7 +125,7 @@ export function DailyMealEditor({
   onDateChange: (iso: string) => void
   canEdit: boolean
 }) {
-  const { t, num, date: fmtDate, weekday } = useI18n()
+  const { localName, t, num, date: fmtDate, weekday } = useI18n()
   const confirmSave = useConfirmSave()
   const invalidate = useInvalidateCycle()
   const minDate = monthStartISO(cycle.year, cycle.month)
@@ -225,17 +225,14 @@ export function DailyMealEditor({
           <Button variant="outline" size="icon" onClick={() => shiftDay(-1)} disabled={date <= minDate} aria-label={t("common.previous")}>
             <ChevronLeft />
           </Button>
-          <div className="relative">
-            <Input
-              type="date"
-              aria-label={t("meals.selectDate")}
-              value={date}
-              min={minDate}
-              max={maxDate}
-              onChange={(e) => e.target.value && onDateChange(e.target.value)}
-              className="w-44"
-            />
-          </div>
+          <DatePicker
+            aria-label={t("meals.selectDate")}
+            value={date}
+            min={minDate}
+            max={maxDate}
+            onChange={onDateChange}
+            className="w-52"
+          />
           <Button variant="outline" size="icon" onClick={() => shiftDay(1)} disabled={date >= maxDate} aria-label={t("common.next")}>
             <ChevronRight />
           </Button>
@@ -261,7 +258,15 @@ export function DailyMealEditor({
 
       {/* Desktop / tablet table */}
       <div className="hidden overflow-x-auto px-4 md:block">
-        <table className="tabular w-full text-sm">
+        {/* Fixed layout: the "+n Extra" hint must not resize columns when a stepper changes. */}
+        <table className="tabular w-full min-w-160 table-fixed text-sm">
+          <colgroup>
+            <col />
+            {MEAL_SLOTS.map((k) => (
+              <col key={k} className="w-36" />
+            ))}
+            <col className="w-20" />
+          </colgroup>
           <thead>
             <tr className="text-xs text-muted-foreground">
               <th className="py-2 text-left font-medium">{t("meals.member")}</th>
@@ -277,15 +282,15 @@ export function DailyMealEditor({
               return (
                 <tr key={m.id} className="border-t transition-colors hover:bg-muted/40">
                   <td className="py-2.5">
-                    <span className="flex items-center gap-2.5">
-                      <MemberAvatar name={m.full_name} src={m.avatar_url} className="size-7" />
-                      <span className="font-medium">{m.full_name}</span>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <MemberAvatar name={localName(m)} src={m.avatar_url} className="size-7 shrink-0" />
+                      <span className="truncate font-medium">{localName(m)}</span>
                     </span>
                   </td>
                   {MEAL_SLOTS.map((k) => (
                     <td key={k} className="px-2 pt-2.5">
                       <MealInput
-                        label={`${m.full_name} ${t(`meals.${k}`)}`}
+                        label={`${localName(m)} ${t(`meals.${k}`)}`}
                         value={e[k]}
                         disabled={disabled}
                         onChange={(v) => setValue(m.id, k, v)}
@@ -317,8 +322,8 @@ export function DailyMealEditor({
             <li key={m.id} className="rounded-xl border p-3">
               <div className="mb-3 flex items-center justify-between">
                 <span className="flex items-center gap-2">
-                  <MemberAvatar name={m.full_name} src={m.avatar_url} className="size-7" />
-                  <span className="font-medium">{m.full_name}</span>
+                  <MemberAvatar name={localName(m)} src={m.avatar_url} className="size-7" />
+                  <span className="font-medium">{localName(m)}</span>
                 </span>
                 <span className="tabular text-sm">
                   {t("meals.total")}: <strong className="text-base">{num(entryTotal(e), 1)}</strong>
@@ -329,7 +334,7 @@ export function DailyMealEditor({
                   <div key={k} className="flex flex-col items-center gap-1">
                     <span className="text-xs text-muted-foreground">{t(`meals.${k}`)}</span>
                     <MealInput
-                      label={`${m.full_name} ${t(`meals.${k}`)}`}
+                      label={`${localName(m)} ${t(`meals.${k}`)}`}
                       value={e[k]}
                       disabled={disabled}
                       onChange={(v) => setValue(m.id, k, v)}

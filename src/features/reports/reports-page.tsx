@@ -1,8 +1,9 @@
 "use client"
 
 import { AnimatePresence, motion } from "framer-motion"
-import { FileDown, PieChart, Receipt, Users } from "lucide-react"
+import { FileDown, PieChart, Receipt, ShoppingBasket, Users } from "lucide-react"
 import { useState } from "react"
+import { DownloadMenu } from "@/components/common/download-menu"
 import { ErrorState } from "@/components/common/error-state"
 import { FadeIn } from "@/components/common/motion"
 import { PageHeader } from "@/components/common/page-header"
@@ -12,13 +13,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { useCycleSummary } from "@/features/accounts/queries"
-import { SettlementCard, SettlementTable } from "@/features/accounts/settlement"
 import { MonthGate } from "@/features/cycles/month-gate"
 import { useMess } from "@/features/mess/mess-provider"
 import type { MonthlyCycle } from "@/lib/types"
+import { BazarHisabReport } from "./bazar-hisab-report"
+import { MemberReport } from "./member-report"
 import { ExpenseReportTable, MonthlyReportGrid } from "./report-sections"
 
-type Tab = "monthly" | "member" | "expense"
+type Tab = "hisab" | "monthly" | "member" | "expense"
 
 export function ReportsPage() {
   const { t } = useI18n()
@@ -40,8 +42,8 @@ export function ReportsPage() {
 
 function ReportsContent({ cycle }: { cycle: MonthlyCycle }) {
   const { t, monthName } = useI18n()
-  const { isManager, memberId } = useMess()
-  const [tab, setTab] = useState<Tab>("monthly")
+  const { mess } = useMess()
+  const [tab, setTab] = useState<Tab>("hisab")
   const summary = useCycleSummary(cycle.id)
   const month = monthName(cycle.year, cycle.month)
 
@@ -57,7 +59,8 @@ function ReportsContent({ cycle }: { cycle: MonthlyCycle }) {
         }
       />
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-4">
-        <TabsList className="h-9 w-full sm:w-fit">
+        <TabsList className="scrollbar-thin h-9 w-full justify-start overflow-x-auto sm:w-fit">
+          <TabsTrigger value="hisab" className="px-3"><ShoppingBasket /> <span className="truncate">{t("hisabReport.tab")}</span></TabsTrigger>
           <TabsTrigger value="monthly" className="px-3"><PieChart /> <span className="truncate">{t("reports.monthly")}</span></TabsTrigger>
           <TabsTrigger value="member" className="px-3"><Users /> <span className="truncate">{t("reports.member")}</span></TabsTrigger>
           <TabsTrigger value="expense" className="px-3"><Receipt /> <span className="truncate">{t("reports.expense")}</span></TabsTrigger>
@@ -77,37 +80,40 @@ function ReportsContent({ cycle }: { cycle: MonthlyCycle }) {
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.18 }}
               >
-                <CardHeader className="border-b py-4">
-                  <CardTitle>{t(`reports.${tab}`)}</CardTitle>
-                  <CardDescription>{month}</CardDescription>
+                <CardHeader className="flex flex-row items-center justify-between gap-3 border-b py-4">
+                  <div className="grid gap-1">
+                    <CardTitle>{tab === "hisab" ? t("hisabReport.title") : t(`reports.${tab}`)}</CardTitle>
+                    <CardDescription>{month}</CardDescription>
+                  </div>
+                  {tab === "member" && (
+                    <DownloadMenu
+                      filename={`members-${cycle.year}-${String(cycle.month).padStart(2, "0")}`}
+                      sheet={(ref) => <MemberReport ref={ref} s={summary.data} messName={mess.name} month={month} className="w-[1100px]" />}
+                    />
+                  )}
+                  {tab === "hisab" && (
+                    <DownloadMenu
+                      filename={`hisab-${cycle.year}-${String(cycle.month).padStart(2, "0")}`}
+                      sheet={(ref) => <BazarHisabReport ref={ref} s={summary.data} messName={mess.name} month={month} className="w-[1100px]" />}
+                    />
+                  )}
                 </CardHeader>
                 <CardContent className="p-0">
+                  {tab === "hisab" && (
+                    <div className="overflow-hidden rounded-b-xl">
+                      <BazarHisabReport s={summary.data} messName={mess.name} month={month} />
+                    </div>
+                  )}
                   {tab === "monthly" && (
                     <div className="p-4">
                       <MonthlyReportGrid s={summary.data} />
                     </div>
                   )}
-                  {tab === "member" &&
-                    (isManager ? (
-                      <>
-                        <div className="hidden lg:block">
-                          <SettlementTable rows={summary.data.members} />
-                        </div>
-                        <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:hidden">
-                          {summary.data.members.map((r) => (
-                            <SettlementCard key={r.member_id} row={r} />
-                          ))}
-                        </div>
-                      </>
-                    ) : (
-                      <div className="p-4">
-                        {summary.data.members
-                          .filter((r) => r.member_id === memberId)
-                          .map((r) => (
-                            <SettlementCard key={r.member_id} row={r} className="max-w-md" />
-                          ))}
-                      </div>
-                    ))}
+                  {tab === "member" && (
+                    <div className="overflow-hidden rounded-b-xl">
+                      <MemberReport s={summary.data} messName={mess.name} month={month} />
+                    </div>
+                  )}
                   {tab === "expense" && <ExpenseReportTable s={summary.data} />}
                 </CardContent>
               </motion.div>

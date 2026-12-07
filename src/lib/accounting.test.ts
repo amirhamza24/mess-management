@@ -41,13 +41,15 @@ test("member settlement: due and advance", () => {
   const b = r.members.find((m) => m.member_id === "b")!
   assert.equal(a.meal_cost, 3315.75)
   assert.equal(a.other_share, 643)
-  assert.equal(a.total_cost, 5958.75)
+  assert.equal(a.total_cost, 3958.75) // rent is not part of the mess hisab
+  assert.equal(a.paid, 4000) // rent payment excluded
   assert.equal(a.balance, -41.25) // advance
+  assert.equal(a.rent, 2000)
   assert.equal(a.rent_paid, 2000)
-  assert.equal(b.balance, 4958.75) // due
-  assert.equal(r.total_due, 4958.75)
+  assert.equal(b.balance, 2958.75) // due
+  assert.equal(r.total_due, 2958.75)
   assert.equal(r.total_advance, 41.25)
-  assert.equal(r.total_paid, 7000)
+  assert.equal(r.total_paid, 5000)
 })
 
 test("half meals and rounding stay exact", () => {
@@ -95,4 +97,49 @@ test("empty month", () => {
   assert.equal(r.meal_rate, 0)
   assert.equal(r.other_share, 0)
   assert.deepEqual(r.members, [])
+})
+
+test("house rent never changes the mess balance", () => {
+  const base = {
+    members: [member("a")],
+    meals: { a: 10 },
+    foodByCategory: { rice: 1000 },
+    otherByCategory: {},
+  }
+  const without = computeAccounting({ ...base, rent: {}, paid: { a: 500 }, rentPaid: {} })
+  const withRent = computeAccounting({ ...base, rent: { a: 3000 }, paid: { a: 2500 }, rentPaid: { a: 2000 } })
+  assert.equal(withRent.members[0].total_cost, without.members[0].total_cost)
+  assert.equal(withRent.members[0].paid, without.members[0].paid)
+  assert.equal(withRent.members[0].balance, without.members[0].balance)
+  assert.equal(withRent.rent_total, 3000)
+})
+
+test("bazar bought by a member is credited to them", () => {
+  const r = computeAccounting({
+    members: [member("a"), member("b"), member("c")],
+    meals: { a: 30, b: 30, c: 40 },
+    rent: {},
+    paid: { c: 1000 },
+    rentPaid: {},
+    bazarBy: { a: 5000, b: 2500 },
+    foodByCategory: { rice: 7500 },
+    otherByCategory: { gas: 300 },
+  })
+  assert.equal(r.meal_rate, 75)
+  const [a, b, c] = ["a", "b", "c"].map((id) => r.members.find((m) => m.member_id === id)!)
+  // a: 30 × 75 + 100 = 2350 cost, bazar 5000 → receives 2650
+  assert.equal(a.total_cost, 2350)
+  assert.equal(a.bazar, 5000)
+  assert.equal(a.paid, 5000)
+  assert.equal(a.balance, -2650)
+  // b: 2350 cost − 2500 bazar → receives 150
+  assert.equal(b.balance, -150)
+  // c: 40 × 75 + 100 = 3100 cost − 1000 deposit → pays 2100
+  assert.equal(c.deposit, 1000)
+  assert.equal(c.balance, 2100)
+  assert.equal(r.total_bazar, 7500)
+  assert.equal(r.total_deposit, 1000)
+  assert.equal(r.bazar_unassigned, 0)
+  assert.equal(r.total_due, 2100)
+  assert.equal(r.total_advance, 2800)
 })

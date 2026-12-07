@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "impeccable": {
+      "source": "pbakaus/impeccable",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "computedHash": "0f9afa34525c22337e130967971e397c84c7b4605309fe49acd9510ea96b040a"
+    },
+    "test-skill": {
+      "source": "neolabhq/context-engineering-kit",
+      "sourceType": "github",
+      "skillPath": "skills/test-skill/SKILL.md",
+      "computedHash": "60c585ddf02a0e0168844e04c53fa97f308cd64a20c5226b666c1ac2592f8233"
+    }
+  }
+}

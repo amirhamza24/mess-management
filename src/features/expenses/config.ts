@@ -20,6 +20,7 @@ export const EXPENSE_KINDS = {
     placeholder: "bazar.placeholderDesc" as TKey,
     icon: ShoppingBasket as LucideIcon,
     schema: foodExpenseSchema,
+    paidByRequired: true,
     defaultCategory: "rice",
   },
   other: {
@@ -33,6 +34,7 @@ export const EXPENSE_KINDS = {
     placeholder: "expenses.placeholderDesc" as TKey,
     icon: Receipt as LucideIcon,
     schema: otherExpenseSchema,
+    paidByRequired: false,
     defaultCategory: "electricity",
   },
 } as const

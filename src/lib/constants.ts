@@ -15,6 +15,12 @@ export const PAYMENT_PURPOSES = ["mess", "rent"] as const satisfies readonly Pay
 
 /** Allowed values per meal slot: 0 – 20 in steps of 0.5. */
 export const MEAL_MAX = 20
+
+/**
+ * Buyer value for bazar paid from the mess fund (deposits). Stored as paid_by = null,
+ * so it is not credited to any member (crediting it would count the deposit twice).
+ */
+export const MESS_FUND = "mess_fund"
 export const MEAL_STEP = 0.5
 
 export const PAGE_SIZE = 20

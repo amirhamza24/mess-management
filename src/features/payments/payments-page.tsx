@@ -62,7 +62,7 @@ export function PaymentsPage() {
 }
 
 function PaymentsContent({ cycle }: { cycle: MonthlyCycle }) {
-  const { t, money, num, date } = useI18n()
+  const { localName, t, money, num, date } = useI18n()
   const { isManager, canEdit, memberId } = useMess()
   const nameOf = useMemberNames()
   const invalidate = useInvalidateCycle()
@@ -82,7 +82,7 @@ function PaymentsContent({ cycle }: { cycle: MonthlyCycle }) {
   const count = query.data?.count ?? 0
   const pages = Math.max(1, Math.ceil(count / (query.data?.pageSize ?? 20)))
   const myRow = summary.data?.members.find((m) => m.member_id === memberId)
-  const received = isManager ? summary.data?.total_paid ?? 0 : myRow?.paid ?? 0
+  const received = isManager ? summary.data?.total_deposit ?? 0 : myRow?.deposit ?? 0
 
   const openAdd = () => {
     setEditing(null)
@@ -157,7 +157,7 @@ function PaymentsContent({ cycle }: { cycle: MonthlyCycle }) {
                   setMemberFilter(v)
                   setPage(0)
                 }}
-                options={[{ value: "", label: t("common.all") }, ...members.map((m) => ({ value: m.id, label: m.full_name }))]}
+                options={[{ value: "", label: t("common.all") }, ...members.map((m) => ({ value: m.id, label: localName(m) }))]}
                 className="sm:w-56"
               />
             ) : (

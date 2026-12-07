@@ -26,7 +26,7 @@ export function PrintReport({ cycleId, initialMe }: { cycleId: string; initialMe
 }
 
 function PrintBody({ cycleId }: { cycleId: string }) {
-  const { t, money, num, monthName, date } = useI18n()
+  const { localName, t, money, num, monthName, date } = useI18n()
   const { mess, cycles, cyclesLoading, isManager, memberId } = useMess()
   const summary = useCycleSummary(cycleId)
   const cycle = cycles.find((c) => c.id === cycleId)
@@ -92,24 +92,8 @@ function PrintBody({ cycleId }: { cycleId: string }) {
           <MonthlyReportGrid s={s} compact />
         </section>
 
-        <section className="print-avoid-break mt-6 grid grid-cols-2 gap-6">
-          <div>
-            <h2 className="mb-2 text-sm font-semibold tracking-wide text-violet-900 uppercase">{t("accounts.rentAccount")}</h2>
-            <table className="w-full">
-              <tbody>
-                {rows.map((r) => (
-                  <tr key={r.member_id} className="border-b border-slate-100">
-                    <td className="py-1">{r.full_name}</td>
-                    <td className="tabular py-1 text-right">{money(r.rent)}</td>
-                  </tr>
-                ))}
-                <tr className="font-semibold">
-                  <td className="py-1.5">{t("accounts.totalRent")}</td>
-                  <td className="tabular py-1.5 text-right">{money(s.rent_total)}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+        {s.other_total > 0 && (
+        <section className="print-avoid-break mt-6">
           <div>
             <h2 className="mb-2 text-sm font-semibold tracking-wide text-violet-900 uppercase">{t("accounts.otherAccount")}</h2>
             <table className="w-full">
@@ -132,6 +116,7 @@ function PrintBody({ cycleId }: { cycleId: string }) {
             </table>
           </div>
         </section>
+        )}
 
         <section className="mt-6">
           <h2 className="mb-2 text-sm font-semibold tracking-wide text-violet-900 uppercase">{t("reports.memberSettlement")}</h2>
@@ -139,12 +124,10 @@ function PrintBody({ cycleId }: { cycleId: string }) {
             <thead className="bg-slate-100">
               <tr>
                 <th className="px-2 py-1.5 text-left">{t("common.member")}</th>
-                <th className="px-2 py-1.5 text-right">{t("accounts.meals")}</th>
-                <th className="px-2 py-1.5 text-right">{t("accounts.mealCost")}</th>
-                <th className="px-2 py-1.5 text-right">{t("accounts.rent")}</th>
-                <th className="px-2 py-1.5 text-right">{t("accounts.otherShare")}</th>
-                <th className="px-2 py-1.5 text-right">{t("accounts.totalCost")}</th>
-                <th className="px-2 py-1.5 text-right">{t("accounts.paid")}</th>
+                <th className="px-2 py-1.5 text-right">{t("accounts.totalMeals")}</th>
+                <th className="px-2 py-1.5 text-right">{t("accounts.mealRate")}</th>
+                <th className="px-2 py-1.5 text-right">{t("accounts.totalBazar")}</th>
+                <th className="px-2 py-1.5 text-right">{t("accounts.expense")}</th>
                 <th className="px-2 py-1.5 text-right">{t("accounts.balance")}</th>
               </tr>
             </thead>
@@ -154,13 +137,11 @@ function PrintBody({ cycleId }: { cycleId: string }) {
                 const adv = r.balance < -0.005
                 return (
                   <tr key={r.member_id} className="print-avoid-break border-t border-slate-200">
-                    <td className="px-2 py-1.5 font-medium">{r.full_name}</td>
+                    <td className="px-2 py-1.5 font-medium">{localName(r)}</td>
                     <td className="px-2 py-1.5 text-right">{num(r.meals, 1)}</td>
-                    <td className="px-2 py-1.5 text-right">{money(r.meal_cost)}</td>
-                    <td className="px-2 py-1.5 text-right">{money(r.rent)}</td>
-                    <td className="px-2 py-1.5 text-right">{money(r.other_share)}</td>
-                    <td className="px-2 py-1.5 text-right font-semibold">{money(r.total_cost)}</td>
+                    <td className="px-2 py-1.5 text-right">{money(s.meal_rate, { fixed: true })}</td>
                     <td className="px-2 py-1.5 text-right">{money(r.paid)}</td>
+                    <td className="px-2 py-1.5 text-right font-semibold">{money(r.total_cost)}</td>
                     <td className={`px-2 py-1.5 text-right font-semibold ${due ? "text-red-700" : adv ? "text-emerald-700" : ""}`}>
                       {adv ? "+" : ""}
                       {money(Math.abs(r.balance))} {due ? t("accounts.due") : adv ? t("accounts.advance") : ""}

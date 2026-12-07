@@ -68,7 +68,7 @@ async function roster(): Promise<RosterMember[]> {
   const { mess } = await requireMess()
   const rows = await db.member.findMany({
     where: { mess_id: mess.id },
-    select: { id: true, full_name: true, avatar_url: true, status: true, joined_at: true, role: true },
+    select: { id: true, full_name: true, full_name_bn: true, avatar_url: true, status: true, joined_at: true, role: true },
     orderBy: { full_name: "asc" },
   })
   return serialize(rows)
@@ -148,22 +148,23 @@ async function rents(cycleId: string): Promise<HouseRent[]> {
   return serialize(rows)
 }
 
-/** Full monthly accounting. Aggregates are visible to all; per-member rows only to managers (others get their own). */
+/** Full monthly accounting. Every member of the mess sees the full report (all member rows). */
 async function cycleSummary(cycleId: string): Promise<CycleSummary> {
   const ctx = await requireMess()
   await cycleOfMess(cycleId, ctx.mess.id)
   const where = { monthly_cycle_id: cycleId }
 
-  const [mm, mealSums, rentRows, paySums, foodCats, otherCats] = await Promise.all([
+  const [mm, mealSums, rentRows, paySums, foodCats, otherCats, bazarSums] = await Promise.all([
     db.monthlyMember.findMany({
       where,
-      select: { member_id: true, status: true, member: { select: { full_name: true, avatar_url: true } } },
+      select: { member_id: true, status: true, member: { select: { full_name: true, full_name_bn: true, avatar_url: true } } },
     }),
     db.meal.groupBy({ by: ["member_id"], where, _sum: { breakfast: true, lunch: true, dinner: true } }),
     db.houseRent.findMany({ where, select: { member_id: true, amount: true } }),
     db.payment.groupBy({ by: ["member_id", "purpose"], where, _sum: { amount: true } }),
     db.foodExpense.groupBy({ by: ["category"], where, _sum: { amount: true } }),
     db.otherExpense.groupBy({ by: ["category"], where, _sum: { amount: true } }),
+    db.foodExpense.groupBy({ by: ["paid_by"], where: { ...where, paid_by: { not: null } }, _sum: { amount: true } }),
   ])
 
   const num = (v: unknown) => (v == null ? 0 : Number(v))
@@ -182,6 +183,7 @@ async function cycleSummary(cycleId: string): Promise<CycleSummary> {
     members: mm.map((m) => ({
       member_id: m.member_id,
       full_name: m.member.full_name,
+      full_name_bn: m.member.full_name_bn,
       avatar_url: m.member.avatar_url,
       status: m.status,
     })),
@@ -189,6 +191,7 @@ async function cycleSummary(cycleId: string): Promise<CycleSummary> {
     rent,
     paid,
     rentPaid,
+    bazarBy: Object.fromEntries(bazarSums.map((r) => [r.paid_by!, num(r._sum.amount)])),
     foodByCategory: Object.fromEntries(foodCats.map((c) => [c.category, num(c._sum.amount)])),
     otherByCategory: Object.fromEntries(otherCats.map((c) => [c.category, num(c._sum.amount)])),
   })
@@ -198,7 +201,6 @@ async function cycleSummary(cycleId: string): Promise<CycleSummary> {
     cycle_id: cycleId,
     is_manager: ctx.isManager,
     my_member_id: ctx.member.id,
-    members: ctx.isManager ? result.members : result.members.filter((m) => m.member_id === ctx.member.id),
   } as CycleSummary
 }
 

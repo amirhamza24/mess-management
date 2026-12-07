@@ -26,7 +26,7 @@ import { useMembers } from "./queries"
 const HISTORY_MONTHS = 12
 
 export function MemberDetails({ id }: { id: string }) {
-  const { t, money, num, date, monthName } = useI18n()
+  const { localName, t, money, num, date, monthName } = useI18n()
   const { isManager, memberId, cycles, cyclesLoading } = useMess()
   const membersQuery = useMembers()
   const [editOpen, setEditOpen] = useState(false)
@@ -80,10 +80,10 @@ export function MemberDetails({ id }: { id: string }) {
           <p className="text-sm text-muted-foreground">{t("members.notFound")}</p>
         ) : (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <MemberAvatar name={member.full_name} src={member.avatar_url} className="size-14 text-base" />
+            <MemberAvatar name={localName(member)} src={member.avatar_url} className="size-14 text-base" />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl font-semibold tracking-tight">{member.full_name}</h1>
+                <h1 className="text-xl font-semibold tracking-tight">{localName(member)}</h1>
                 <Badge variant="secondary" className={member.role === "manager" ? "bg-accent text-accent-foreground" : undefined}>
                   {t(`roles.${member.role}`)}
                 </Badge>
@@ -126,7 +126,6 @@ export function MemberDetails({ id }: { id: string }) {
                   <TableHead className="pl-4">{t("common.date")}</TableHead>
                   <TableHead className="text-right">{t("accounts.meals")}</TableHead>
                   <TableHead className="text-right">{t("accounts.mealCost")}</TableHead>
-                  <TableHead className="text-right">{t("accounts.rent")}</TableHead>
                   <TableHead className="text-right">{t("accounts.otherShare")}</TableHead>
                   <TableHead className="text-right">{t("accounts.totalCost")}</TableHead>
                   <TableHead className="text-right">{t("accounts.paid")}</TableHead>
@@ -144,7 +143,6 @@ export function MemberDetails({ id }: { id: string }) {
                     </TableCell>
                     <TableCell className="tabular text-right">{num(row!.meals, 1)}</TableCell>
                     <TableCell className="tabular text-right">{money(row!.meal_cost)}</TableCell>
-                    <TableCell className="tabular text-right">{money(row!.rent)}</TableCell>
                     <TableCell className="tabular text-right">{money(row!.other_share)}</TableCell>
                     <TableCell className="tabular text-right font-medium">{money(row!.total_cost)}</TableCell>
                     <TableCell className="tabular text-right">{money(row!.paid)}</TableCell>
@@ -156,7 +154,7 @@ export function MemberDetails({ id }: { id: string }) {
                 <TableRow>
                   <TableCell className="pl-4 font-semibold">{t("accounts.totals")}</TableCell>
                   <TableCell className="tabular text-right font-semibold">{num(totals.meals, 1)}</TableCell>
-                  <TableCell colSpan={3} />
+                  <TableCell colSpan={2} />
                   <TableCell className="tabular text-right font-semibold">{money(totals.total)}</TableCell>
                   <TableCell className="tabular text-right font-semibold">{money(totals.paid)}</TableCell>
                   <TableCell className="pr-4 text-right"><BalanceAmount balance={totals.total - totals.paid} /></TableCell>

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useQueryClient } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import type { z } from "zod"
 import { Field } from "@/components/common/field"
@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/common/date-picker"
 import { useConfirmSave } from "@/components/providers/confirm-provider"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { useMess } from "@/features/mess/mess-provider"
@@ -53,7 +54,7 @@ export function MemberFormDialog({
 
   const form = useForm<Values>({
     resolver: zodResolver(memberSchema),
-    defaultValues: { full_name: "", email: "", phone: "", joined_at: todayISO() },
+    defaultValues: { full_name: "", full_name_bn: "", email: "", phone: "", joined_at: todayISO() },
   })
   const { errors, isSubmitting } = form.formState
 
@@ -61,6 +62,7 @@ export function MemberFormDialog({
     if (!open) return
     form.reset({
       full_name: member?.full_name ?? "",
+      full_name_bn: member?.full_name_bn ?? "",
       email: member?.email ?? "",
       phone: member?.phone ?? "",
       joined_at: member?.joined_at ?? todayISO(),
@@ -103,9 +105,14 @@ export function MemberFormDialog({
           <DialogDescription>{mess.name}</DialogDescription>
         </DialogHeader>
         <form id="member-form" onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
-          <Field label={t("members.fullName")} htmlFor="m-name" error={errors.full_name?.message}>
-            <Input id="m-name" placeholder={t("auth.placeholderName")} aria-invalid={!!errors.full_name} {...form.register("full_name")} />
-          </Field>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label={t("members.nameEn")} htmlFor="m-name" error={errors.full_name?.message}>
+              <Input id="m-name" placeholder={t("auth.placeholderName")} aria-invalid={!!errors.full_name} {...form.register("full_name")} />
+            </Field>
+            <Field label={t("members.nameBn")} htmlFor="m-name-bn" optional error={errors.full_name_bn?.message} hint={t("members.nameBnHint")}>
+              <Input id="m-name-bn" lang="bn" placeholder={t("members.nameBnPlaceholder")} aria-invalid={!!errors.full_name_bn} {...form.register("full_name_bn")} />
+            </Field>
+          </div>
           <Field label={t("members.email")} htmlFor="m-email" optional error={errors.email?.message} hint={t("members.emailHint")}>
             <Input id="m-email" type="email" placeholder={t("auth.placeholderEmail")} aria-invalid={!!errors.email} {...form.register("email")} />
           </Field>
@@ -114,7 +121,13 @@ export function MemberFormDialog({
               <Input id="m-phone" type="tel" inputMode="tel" placeholder={t("auth.placeholderPhone")} aria-invalid={!!errors.phone} {...form.register("phone")} />
             </Field>
             <Field label={t("members.joiningDate")} htmlFor="m-joined" error={errors.joined_at?.message}>
-              <Input id="m-joined" type="date" aria-invalid={!!errors.joined_at} {...form.register("joined_at")} />
+              <Controller
+                control={form.control}
+                name="joined_at"
+                render={({ field }) => (
+                  <DatePicker id="m-joined" value={field.value ?? ""} onChange={field.onChange} max={todayISO()} invalid={!!errors.joined_at} />
+                )}
+              />
             </Field>
           </div>
 

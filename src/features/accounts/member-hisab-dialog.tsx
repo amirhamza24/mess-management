@@ -5,13 +5,13 @@ import {
   Calculator,
   CheckCircle2,
   Download,
-  Home,
   ImageIcon,
   Loader2,
   Receipt,
   TrendingDown,
   TrendingUp,
   UtensilsCrossed,
+  ShoppingBasket,
   Wallet,
   type LucideIcon,
 } from "lucide-react"
@@ -112,10 +112,22 @@ const TONES = {
   emerald: { tile: "bg-emerald-50 ring-emerald-100", icon: "bg-emerald-500 text-white", value: "text-emerald-800" },
 } as const
 
-function Tile({ icon: Icon, label, value, tone }: { icon: LucideIcon; label: string; value: string; tone: keyof typeof TONES }) {
+function Tile({
+  icon: Icon,
+  label,
+  value,
+  tone,
+  className,
+}: {
+  icon: LucideIcon
+  label: string
+  value: string
+  tone: keyof typeof TONES
+  className?: string
+}) {
   const c = TONES[tone]
   return (
-    <div className={cn("flex items-center gap-3 rounded-2xl p-3 ring-1", c.tile)}>
+    <div className={cn("flex items-center gap-3 rounded-2xl p-3 ring-1", c.tile, className)}>
       <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl shadow-sm", c.icon)}>
         <Icon className="size-4" />
       </span>
@@ -149,7 +161,7 @@ function HisabCard({
   month: string
   mealRate: number
 }) {
-  const { t, money, num, date } = useI18n()
+  const { localName, t, money, num, date } = useI18n()
   const kind = balanceKind(row.balance)
   const balance = {
     due: {
@@ -192,10 +204,10 @@ function HisabCard({
       <div className="relative -mt-10 px-5">
         <div className="flex items-center gap-3 rounded-2xl bg-white p-3 shadow-lg ring-1 ring-slate-100">
           <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-base font-bold text-white">
-            {initials(row.full_name)}
+            {initials(localName(row))}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-base font-bold">{row.full_name}</p>
+            <p className="truncate text-base font-bold">{localName(row)}</p>
             <p className="text-xs text-slate-500">
               {num(row.meals, 1)} {t("accounts.meals")} · {t("hisabCard.mealRate")} {money(mealRate, { fixed: true })}
             </p>
@@ -224,10 +236,10 @@ function HisabCard({
       <div className="grid grid-cols-2 gap-2.5 px-5 pt-4">
         <Tile icon={UtensilsCrossed} tone="violet" label={t("hisabCard.totalMeals")} value={num(row.meals, 1)} />
         <Tile icon={Calculator} tone="orange" label={t("hisabCard.mealCost")} value={money(row.meal_cost)} />
-        <Tile icon={Home} tone="sky" label={t("hisabCard.rent")} value={money(row.rent)} />
         <Tile icon={Receipt} tone="amber" label={t("hisabCard.otherShare")} value={money(row.other_share)} />
         <Tile icon={Wallet} tone="indigo" label={t("hisabCard.totalCost")} value={money(row.total_cost)} />
-        <Tile icon={CheckCircle2} tone="emerald" label={t("hisabCard.paid")} value={money(row.paid)} />
+        <Tile icon={ShoppingBasket} tone="sky" label={t("accounts.bazar")} value={money(row.bazar)} />
+        <Tile icon={CheckCircle2} tone="emerald" label={t("accounts.deposit")} value={money(row.deposit)} />
       </div>
 
       {/* Formula */}

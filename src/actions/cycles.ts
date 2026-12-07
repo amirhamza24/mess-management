@@ -5,25 +5,24 @@ import { db } from "@/server/db"
 import { AppError, run } from "@/server/errors"
 import { parse } from "@/server/guards"
 import { cycleOfMess, requireMessManager } from "@/server/context"
-import { nonNegativeAmountSchema } from "@/lib/validation"
 
 const startSchema = z.object({
   year: z.number().int().min(2000).max(2100),
   month: z.number().int().min(1).max(12),
   memberIds: z.array(z.string()).min(1),
-  defaultRent: nonNegativeAmountSchema,
 })
 
 /**
- * Starts a monthly cycle with the selected members. Each member's rent is
- * carried over from their latest previous month, or the default rent.
+ * Starts a monthly cycle with the selected members. Each member's rent row is
+ * carried over from their latest previous month (else 0); rent itself is
+ * managed on the House Rent page.
  */
 export async function startMonth(values: z.input<typeof startSchema>) {
   return run(async () => {
     const ctx = await requireMessManager()
     const messId = ctx.mess.id
     if (!values.memberIds?.length) throw new AppError("NO_MEMBERS")
-    const { year, month, memberIds, defaultRent } = parse(startSchema, values)
+    const { year, month, memberIds } = parse(startSchema, values)
     if (await db.monthlyCycle.findUnique({ where: { mess_id_year_month: { mess_id: messId, year, month } } }))
       throw new AppError("MONTH_EXISTS")
 
@@ -44,7 +43,7 @@ export async function startMonth(values: z.input<typeof startSchema>) {
         })
         await tx.monthlyMember.create({ data: { monthly_cycle_id: created.id, member_id: id } })
         await tx.houseRent.create({
-          data: { monthly_cycle_id: created.id, member_id: id, amount: last?.amount ?? defaultRent },
+          data: { monthly_cycle_id: created.id, member_id: id, amount: last?.amount ?? 0 },
         })
       }
       await tx.member.updateMany({

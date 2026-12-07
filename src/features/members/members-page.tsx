@@ -57,7 +57,7 @@ type PendingAction =
   | null
 
 export function MembersPage() {
-  const { t, monthName, date } = useI18n()
+  const { localName, t, monthName, date } = useI18n()
   const ask = useConfirm()
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -108,7 +108,7 @@ export function MembersPage() {
 
   const addToMonth = (m: MessMember) =>
     ask({
-      title: t("confirm.addToMonthTitle", { name: m.full_name, month }),
+      title: t("confirm.addToMonthTitle", { name: localName(m), month }),
       description: t("confirm.addToMonthDesc"),
       confirmLabel: t("members.addToMonth"),
       pendingLabel: t("common.saving"),
@@ -119,7 +119,7 @@ export function MembersPage() {
     if (!cycle) return
     const ok = await run(
       () => addMemberToMonth(cycle.id, m.id),
-      t("members.addedToMonth", { name: m.full_name, month })
+      t("members.addedToMonth", { name: localName(m), month })
     )
     if (ok) await Promise.all([afterMonthChange(), refreshMess()])
   }
@@ -130,7 +130,7 @@ export function MembersPage() {
     if (action.kind === "remove" && cycle) {
       const ok = await run(
         () => removeMemberFromMonth(cycle.id, m.id),
-        t("members.removedFromMonthToast", { name: m.full_name, month })
+        t("members.removedFromMonthToast", { name: localName(m), month })
       )
       if (ok) await afterMonthChange()
     } else if (action.kind === "status") {
@@ -149,7 +149,7 @@ export function MembersPage() {
     const userId = m.user_id
     const role = m.role === "manager" ? "member" : "manager"
     return ask({
-      title: t("confirm.roleTitle", { name: m.full_name, role: t(`roles.${role}`) }),
+      title: t("confirm.roleTitle", { name: localName(m), role: t(`roles.${role}`) }),
       description: t(role === "manager" ? "confirm.roleManagerDesc" : "confirm.roleMemberDesc"),
       confirmLabel: t(role === "manager" ? "members.makeManager" : "members.makeMember"),
       pendingLabel: t("common.saving"),
@@ -291,10 +291,10 @@ export function MembersPage() {
                           onClick={() => router.push(`/members/${m.id}`)}
                           className="flex items-center gap-3 text-left"
                         >
-                          <MemberAvatar name={m.full_name} src={m.avatar_url} />
+                          <MemberAvatar name={localName(m)} src={m.avatar_url} />
                           <span className="min-w-0">
                             <span className="flex items-center gap-1.5 font-medium hover:text-primary">
-                              {m.full_name}
+                              {localName(m)}
                               {m.user_id && <Link2 className="size-3 text-muted-foreground" aria-label={t("members.linked")} />}
                             </span>
                             <span className="block truncate text-xs text-muted-foreground">{m.email ?? t("members.notLinked")}</span>
@@ -327,9 +327,9 @@ export function MembersPage() {
               {members.map((m) => (
                 <li key={m.id} className={cn("flex items-center gap-3 px-4 py-3", m.status === "inactive" && "opacity-60")}>
                   <button type="button" onClick={() => router.push(`/members/${m.id}`)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                    <MemberAvatar name={m.full_name} src={m.avatar_url} className="size-9" />
+                    <MemberAvatar name={localName(m)} src={m.avatar_url} className="size-9" />
                     <span className="min-w-0">
-                      <span className="block truncate font-medium">{m.full_name}</span>
+                      <span className="block truncate font-medium">{localName(m)}</span>
                       <span className="mt-1 flex flex-wrap items-center gap-1.5">
                         {m.role === "manager" && <Badge className="bg-accent text-accent-foreground">{t("roles.manager")}</Badge>}
                         {monthBadge(m)}
@@ -350,7 +350,7 @@ export function MembersPage() {
       <ConfirmDialog
         open={action?.kind === "remove"}
         onOpenChange={(o) => !o && setAction(null)}
-        title={action ? t("members.removeConfirmTitle", { name: action.member.full_name, month }) : ""}
+        title={action ? t("members.removeConfirmTitle", { name: localName(action.member), month }) : ""}
         description={t("members.removeConfirm")}
         confirmLabel={t("members.removeFromMonth")}
         destructive
@@ -362,7 +362,7 @@ export function MembersPage() {
         onOpenChange={(o) => !o && setAction(null)}
         title={
           action?.member.status === "active"
-            ? t("members.deactivateConfirmTitle", { name: action.member.full_name })
+            ? t("members.deactivateConfirmTitle", { name: localName(action.member) })
             : t("members.activate")
         }
         description={action?.member.status === "active" ? t("members.deactivateConfirm") : undefined}

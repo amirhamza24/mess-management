@@ -20,6 +20,7 @@ import { defaultDateForMonth } from "@/lib/format"
 import type { MonthlyCycle } from "@/lib/types"
 import { DailyMealEditor } from "./daily-meal-editor"
 import { MealMatrix } from "./meal-matrix"
+import { MealSheetDownload } from "./meal-sheet-export"
 import { useMeals } from "./queries"
 
 type Tab = "overview" | "daily"
@@ -45,7 +46,7 @@ export function MealsPage() {
 
 function MealsContent({ cycle }: { cycle: MonthlyCycle }) {
   const { t, num, money } = useI18n()
-  const { isManager, canEdit, memberId } = useMess()
+  const { isManager, canEdit, memberId, mess } = useMess()
   const [tab, setTab] = useState<Tab>("overview")
   const [date, setDate] = useState(() => defaultDateForMonth(cycle.year, cycle.month))
   const membersQuery = useCycleMembers(cycle.id)
@@ -88,6 +89,9 @@ function MealsContent({ cycle }: { cycle: MonthlyCycle }) {
           <span>
             {t("dashboard.mealRate")}: <strong className="text-foreground">{money(summary.data?.meal_rate ?? 0, { fixed: true })}</strong>
           </span>
+          {!loading && meals.length > 0 && (
+            <MealSheetDownload cycle={cycle} members={members} meals={meals} messName={mess.name} />
+          )}
         </div>
       </div>
 

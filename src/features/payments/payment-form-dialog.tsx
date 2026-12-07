@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { DatePicker } from "@/components/common/date-picker"
 import { Textarea } from "@/components/ui/textarea"
 import { useConfirmSave } from "@/components/providers/confirm-provider"
 import { useI18n } from "@/components/providers/i18n-provider"
@@ -51,7 +52,7 @@ export function PaymentFormDialog({
   /** Pre-filled values for a new payment (e.g. from the rent page). */
   preset?: { memberId?: string; purpose?: PaymentPurpose; amount?: number }
 }) {
-  const { t, monthName } = useI18n()
+  const { localName, t, monthName } = useI18n()
   const confirmSave = useConfirmSave()
   const invalidate = useInvalidateCycle()
   const isEdit = !!payment
@@ -119,7 +120,7 @@ export function PaymentFormDialog({
                   id="p-member"
                   value={field.value ?? ""}
                   onChange={field.onChange}
-                  options={members.map((m) => ({ value: m.id, label: m.full_name }))}
+                  options={members.map((m) => ({ value: m.id, label: localName(m) }))}
                   placeholder={t("common.selectMember")}
                   invalid={!!errors.member_id}
                 />
@@ -144,13 +145,19 @@ export function PaymentFormDialog({
               </div>
             </Field>
             <Field label={t("common.date")} htmlFor="p-date" error={errors.date?.message}>
-              <Input
-                id="p-date"
-                type="date"
-                min={monthStartISO(cycle.year, cycle.month)}
-                max={monthEndISO(cycle.year, cycle.month)}
-                aria-invalid={!!errors.date}
-                {...form.register("date")}
+              <Controller
+                control={form.control}
+                name="date"
+                render={({ field }) => (
+                  <DatePicker
+                    id="p-date"
+                    value={field.value}
+                    onChange={field.onChange}
+                    min={monthStartISO(cycle.year, cycle.month)}
+                    max={monthEndISO(cycle.year, cycle.month)}
+                    invalid={!!errors.date}
+                  />
+                )}
               />
             </Field>
           </div>
