@@ -1,39 +1,28 @@
 # MessHisab
 
-**Smart Mess Management & Monthly Hisab** — a multi-mess platform to manage meals, bazar, house rent, payments, expenses and the monthly mess Hisab. Built for bachelor, student and job-holder messes in Bangladesh.
+Simple mess management for Bangladesh. Track meals, bazar and house rent, and get a clear monthly hisab: who will pay and who will receive.
 
 ## Features
 
-- **Multiple isolated messes** — each mess has its own manager, members and data; one mess can never see another's.
-- **Platform admin** — approve or reject new messes, activate/deactivate them, search & filter all messes, view managers, members and activity.
-- **Mess onboarding** — anyone can register and create a mess; it stays _Pending_ until an admin approves it.
-- **Join requests** — people can register to join an existing mess; that mess's manager approves them and can make anyone a manager or member.
-- **Monthly cycles** — start a month with the members staying, add/remove members mid-month, close (lock) and reopen months.
-- **Meals**, **Bazar & Food**, **House Rent**, **Other Expenses**, **Payments** (cash, bKash, Nagad, bank) — kept as separate accounts.
-- **Monthly Hisab** — meal rate, rent and other-expense accounts plus each member's settlement (Due / Advance).
-- **Reports & PDF**, dashboard charts, বাংলা / English, dark / light mode, mobile layout.
+- **Meals**: daily breakfast, lunch and dinner for every member; the monthly sheet downloads as PNG, JPG or PDF.
+- **Bazar & Food**: every bazar entry has a buyer (a member or the mess fund).
+- **House Rent**: a separate account that is never mixed with the meal hisab.
+- **Monthly Hisab**: Total Meals · Meal Rate · Total Bazar · Expense · Balance for every member.
+- **Reports**: bazar per person, the meal rate calculation, member cards and the final pay/receive list. All of them download as PNG, JPG or PDF.
+- **Many messes**: each mess is separate, and a platform admin approves new messes.
+- বাংলা / English (member names too), dark / light mode, works on mobile.
 
-## How it works
+## How the hisab works
 
-1. **Create a mess** — register, choose _Create a new mess_, fill in the details and confirm. The mess is _Pending_.
-2. **Admin approval** — a platform admin approves (or rejects with a reason) from _Pending Approvals_. Until then the accounting modules stay locked.
-3. **Members** — others register with _Join an existing mess_; the manager approves them on **Approvals**.
-4. **Inactive messes** — an admin can deactivate a mess; its users immediately lose access until it is reactivated.
+| Item        | Formula                                                                     |
+| ----------- | --------------------------------------------------------------------------- |
+| Meal rate   | Total bazar ÷ Total meals                                                   |
+| Expense     | Member's meals × Meal rate                                                  |
+| Total bazar | Bazar the member bought (+ any deposit)                                     |
+| Balance     | Total bazar − Expense: positive = **will receive**, negative = **will pay** |
 
-All of this is enforced on the server for every request — not only in the UI.
-
-## Accounting rules
-
-|                     |                                                                |
-| ------------------- | -------------------------------------------------------------- |
-| Meal rate           | Food expense ÷ Total meals                                     |
-| Meal cost           | Member meals × Meal rate                                       |
-| Other expense share | Total other expenses ÷ active members                          |
-| Total cost          | Meal cost + House rent + Other share                           |
-| Balance             | Total cost − Paid (positive = **Due**, negative = **Advance**) |
-
-House rent and other expenses never affect the meal rate. The calculation lives in `src/lib/accounting.ts` and is covered by `npm test`.
+House rent is not part of this calculation.
 
 ## Tech
 
-Next.js 16 · React 19 · TypeScript · PostgreSQL + Prisma 7 · jose + bcryptjs auth · Tailwind CSS v4 · shadcn/ui (Base UI) · TanStack Query · React Hook Form + Zod · Recharts · Framer Motion.
+Next.js 16 · TypeScript · PostgreSQL + Prisma · Tailwind CSS · shadcn/ui · TanStack Query
