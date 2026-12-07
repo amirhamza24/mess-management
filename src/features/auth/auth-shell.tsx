@@ -19,11 +19,14 @@ import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Split-screen auth layout: animated brand story on the left, form card on the right. */
+/** Sides swap with a sliding transition: register = form left / design right. */
+/** Split-screen auth layout: design on the left, form on the right (same on every auth page). */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
-      <BrandPanel />
+    <div className="grid min-h-dvh lg:grid-cols-2">
+      <div className="hidden lg:block">
+        <BrandPanel />
+      </div>
       <div className="relative flex min-h-dvh flex-col overflow-hidden">
         <FormBackdrop />
         <header className="relative z-10 flex items-center justify-between p-4 sm:p-6">
@@ -70,7 +73,7 @@ function BrandPanel() {
   const words = t("app.tagline").split(" ")
 
   return (
-    <aside className="relative hidden min-h-dvh overflow-hidden bg-[#1a0b3d] text-white lg:flex lg:flex-col">
+    <aside className="relative flex h-full min-h-dvh flex-col overflow-hidden bg-[#1a0b3d] text-white">
       {/* Aurora */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <div className="animate-auth-blob absolute -top-24 -left-24 size-[28rem] rounded-full bg-violet-600/60 blur-[90px]" />
@@ -85,12 +88,12 @@ function BrandPanel() {
         <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)] mask-[radial-gradient(ellipse_at_center,black_20%,transparent_70%)] bg-size-[26px_26px]" />
       </div>
 
-      <div className="relative z-10 flex items-center gap-2.5 px-10 pt-8 xl:px-14">
+      <div className="relative z-10 flex items-center justify-center gap-2.5 px-10 pt-8 xl:px-14">
         <LogoMark className="bg-white/10 ring-1 ring-white/20" />
         <span className="text-lg font-semibold tracking-tight">MessHisab</span>
       </div>
 
-      <div className="relative z-10 flex flex-1 flex-col justify-center gap-8 px-10 py-8 xl:px-14">
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-8 px-10 py-8 text-center xl:px-14">
         <Emblem />
         <div>
           <motion.span
@@ -106,7 +109,7 @@ function BrandPanel() {
             {t("auth.heroBadge")}
           </motion.span>
 
-          <h1 className="mt-4 max-w-lg text-3xl leading-tight font-bold tracking-tight xl:text-4xl">
+          <h1 className="mx-auto mt-4 max-w-lg text-3xl leading-tight font-bold tracking-tight xl:text-4xl">
             {words.map((w, i) => (
               <motion.span
                 key={`${w}-${i}`}
@@ -134,7 +137,7 @@ function BrandPanel() {
           initial="hidden"
           animate="show"
           variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 1 } } }}
-          className="flex max-w-lg flex-wrap gap-2"
+          className="flex max-w-lg flex-wrap justify-center gap-2"
         >
           {FEATURES.map(({ key, icon: Icon }) => (
             <motion.li
