@@ -10,7 +10,7 @@ import type { MemberRole, MonthlyCycle, MyMess, PlatformRole, RosterMember, User
 export interface Me {
   user: { id: string; name: string; email: string; phone: string | null; platform_role: PlatformRole; status: UserStatus }
   /** The user's membership in their mess (null when they don't belong to a mess yet). */
-  member: { id: string; role: MemberRole; full_name: string; avatar_url: string | null } | null
+  member: { id: string; role: MemberRole; full_name: string; full_name_bn?: string | null; avatar_url: string | null } | null
   /** The user's mess with its status (null when none). */
   mess: MyMess | null
 }
@@ -64,6 +64,7 @@ function currentPeriod(): Period {
 export function MessProvider({ me, children }: { me: ActiveMe; children: React.ReactNode }) {
   const queryClient = useQueryClient()
   const isManager = me.member.role === "manager"
+  const { localName } = useI18n()
   const [period, setPeriod] = useState<Period>(currentPeriod)
 
   const cyclesQuery = useQuery({ queryKey: qk.cycles, queryFn: () => query("cycles") })
@@ -92,7 +93,11 @@ export function MessProvider({ me, children }: { me: ActiveMe; children: React.R
       mess: me.mess,
       memberId: me.member.id,
       isManager,
-      displayName: me.user.name || me.member?.full_name || me.user.email,
+      displayName:
+        localName({
+          full_name: me.user.name || me.member?.full_name || me.user.email,
+          full_name_bn: me.member?.full_name_bn,
+        }),
       cycles,
       cyclesLoading: cyclesQuery.isPending,
       roster: rosterQuery.data ?? [],
@@ -104,7 +109,7 @@ export function MessProvider({ me, children }: { me: ActiveMe; children: React.R
       canEdit: isManager && !!cycle && !isClosed,
       refreshMess,
     }
-  }, [me, isManager, cycles, cyclesQuery.isPending, rosterQuery.data, rosterQuery.isPending, period, cycle, refreshMess])
+  }, [me, isManager, localName, cycles, cyclesQuery.isPending, rosterQuery.data, rosterQuery.isPending, period, cycle, refreshMess])
 
   return <MessContext.Provider value={value}>{children}</MessContext.Provider>
 }

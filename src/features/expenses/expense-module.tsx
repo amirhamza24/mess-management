@@ -164,7 +164,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                 tone="success"
                 label={t("bazar.mealRate")}
                 value={s?.meal_rate ?? 0}
-                format={(n) => money(n, { fixed: true })}
+                format={(n) => money(n, { rate: true })}
               />
             ) : (
               <StatCard

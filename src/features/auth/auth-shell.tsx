@@ -1,22 +1,31 @@
-"use client"
+"use client";
 
-import { motion, useReducedMotion } from "framer-motion"
-import { CalendarCheck2, Receipt, ShoppingBasket, Users, UtensilsCrossed } from "lucide-react"
-import { Logo, LogoMark } from "@/components/brand/logo"
-import { Rings } from "@/components/brand/rings"
-import { LanguageSwitch, ThemeToggle } from "@/components/layout/preferences"
-import { useI18n } from "@/components/providers/i18n-provider"
+import { motion } from "framer-motion";
+import {
+  Calculator,
+  CalendarCheck2,
+  ShieldCheck,
+  ShoppingBasket,
+  Sparkles,
+  Users,
+  UtensilsCrossed,
+  Wallet,
+} from "lucide-react";
+import { Logo, LogoMark } from "@/components/brand/logo";
+import { Rings } from "@/components/brand/rings";
+import { LanguageSwitch, ThemeToggle } from "@/components/layout/preferences";
+import { useI18n } from "@/components/providers/i18n-provider";
+import { cn } from "@/lib/utils";
 
-const EASE = [0.16, 1, 0.3, 1] as const
+const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Split-screen auth layout: brand visual on the left, form card on the right. */
+/** Split-screen auth layout: animated brand story on the left, form card on the right. */
 export function AuthShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
       <BrandPanel />
       <div className="relative flex min-h-dvh flex-col overflow-hidden">
-        {/* Mobile: subtle rings behind the card */}
-        <Rings size={460} className="-top-40 -right-40 lg:hidden" />
+        <FormBackdrop />
         <header className="relative z-10 flex items-center justify-between p-4 sm:p-6">
           <span className="lg:invisible">
             <Logo />
@@ -31,7 +40,22 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
         </main>
       </div>
     </div>
-  )
+  );
+}
+
+/** Soft colour glows + dot grid behind the form. */
+function FormBackdrop() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div className="animate-auth-blob absolute -top-32 -right-24 size-96 rounded-full bg-violet-400/25 blur-3xl dark:bg-violet-600/20" />
+      <div
+        className="animate-auth-blob absolute -bottom-40 -left-24 size-[28rem] rounded-full bg-fuchsia-300/20 blur-3xl dark:bg-fuchsia-700/15"
+        style={{ animationDelay: "-6s" }}
+      />
+      <div className="absolute inset-0 bg-[radial-gradient(var(--border)_1px,transparent_1px)] mask-[radial-gradient(ellipse_at_center,black_30%,transparent_75%)] bg-size-[22px_22px] opacity-70" />
+      <Rings size={460} className="-top-40 -right-40 lg:hidden" />
+    </div>
+  );
 }
 
 const FEATURES = [
@@ -40,138 +64,172 @@ const FEATURES = [
   { key: "auth.feature3", icon: CalendarCheck2 },
 ] as const
 
-/** Ring circles that drift slowly around the brand panel (static when reduced motion is on). */
-const DRIFT = [
-  { size: 220, top: "8%", left: "-6%", x: [0, 60, 20, 0], y: [0, 40, 90, 0], duration: 26 },
-  { size: 140, top: "62%", left: "72%", x: [0, -70, -30, 0], y: [0, -50, 30, 0], duration: 22 },
-  { size: 90, top: "30%", left: "80%", x: [0, -40, 30, 0], y: [0, 70, 20, 0], duration: 18 },
-  { size: 320, top: "70%", left: "-12%", x: [0, 50, 90, 0], y: [0, -60, -20, 0], duration: 32 },
-  { size: 60, top: "18%", left: "48%", x: [0, 50, -30, 0], y: [0, 30, 60, 0], duration: 16 },
-]
-
-function DriftingRings() {
-  const reduce = useReducedMotion()
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0">
-      {DRIFT.map((r, i) => (
-        <motion.span
-          key={i}
-          className="absolute rounded-full border border-white/15"
-          style={{ width: r.size, height: r.size, top: r.top, left: r.left }}
-          animate={reduce ? undefined : { x: r.x, y: r.y, scale: [1, 1.08, 0.96, 1], opacity: [0.5, 1, 0.7, 0.5] }}
-          transition={{ duration: r.duration, repeat: Infinity, ease: "easeInOut" }}
-        >
-          <span className="absolute inset-[18%] rounded-full border border-white/10" />
-          <span className="absolute top-0 left-1/2 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40" />
-        </motion.span>
-      ))}
-    </div>
-  )
-}
-
+/** Left side: compact brand story (fits a laptop screen; scrolls with the page when taller). */
 function BrandPanel() {
-  const { t, money, num } = useI18n()
-  const reduce = useReducedMotion()
-  const float = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          animate: { y: [0, -6, 0] },
-          transition: { duration: 6, repeat: Infinity, ease: "easeInOut" as const, delay },
-        }
+  const { t } = useI18n()
+  const words = t("app.tagline").split(" ")
 
   return (
-    <aside className="relative hidden overflow-hidden bg-brand-deep text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:self-start">
-      {/* Ring circles — white on deep violet, very low opacity */}
-      <Rings size={760} intensity="medium" tone="light" className="top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.08),transparent_55%)]" />
-      <DriftingRings />
+    <aside className="relative hidden min-h-dvh overflow-hidden bg-[#1a0b3d] text-white lg:flex lg:flex-col">
+      {/* Aurora */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <div className="animate-auth-blob absolute -top-24 -left-24 size-[28rem] rounded-full bg-violet-600/60 blur-[90px]" />
+        <div
+          className="animate-auth-blob absolute top-1/3 -right-32 size-[24rem] rounded-full bg-fuchsia-600/40 blur-[90px]"
+          style={{ animationDelay: "-5s" }}
+        />
+        <div
+          className="animate-auth-blob absolute -bottom-32 left-1/4 size-[26rem] rounded-full bg-indigo-500/45 blur-[90px]"
+          style={{ animationDelay: "-11s" }}
+        />
+        <div className="absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.12)_1px,transparent_1px)] mask-[radial-gradient(ellipse_at_center,black_20%,transparent_70%)] bg-size-[26px_26px]" />
+      </div>
 
-      <div className="relative z-10 flex items-center gap-2.5 p-10">
+      <div className="relative z-10 flex items-center gap-2.5 px-10 pt-8 xl:px-14">
         <LogoMark className="bg-white/10 ring-1 ring-white/20" />
         <span className="text-lg font-semibold tracking-tight">MessHisab</span>
       </div>
 
-      <div className="relative z-10 flex flex-1 flex-col justify-center px-10 xl:px-16">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: EASE }}
-        >
-          <h1 className="max-w-md text-3xl leading-tight font-semibold tracking-tight xl:text-4xl">
-            {t("app.tagline")}
+      <div className="relative z-10 flex flex-1 flex-col justify-center gap-8 px-10 py-8 xl:px-14">
+        <Emblem />
+        <div>
+          <motion.span
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: EASE }}
+            className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-violet-100 ring-1 ring-white/15 backdrop-blur"
+          >
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex size-2 rounded-full bg-emerald-400" />
+            </span>
+            {t("auth.heroBadge")}
+          </motion.span>
+
+          <h1 className="mt-4 max-w-lg text-3xl leading-tight font-bold tracking-tight xl:text-4xl">
+            {words.map((w, i) => (
+              <motion.span
+                key={`${w}-${i}`}
+                initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.55, delay: 0.1 + i * 0.07, ease: EASE }}
+                className="mr-[0.28em] inline-block"
+              >
+                {w}
+              </motion.span>
+            ))}
           </h1>
-          <p className="mt-3 max-w-md text-[0.95rem] text-white/70">{t("app.description")}</p>
-        </motion.div>
-
-        {/* Floating preview cards: meal, bazar, monthly accounting */}
-        <div className="relative mt-12 h-56 max-w-md">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.15, ease: EASE }}
-            className="absolute top-0 left-0 w-60"
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.1 + words.length * 0.07 }}
+            className="animate-auth-gradient-text mt-2 bg-linear-to-r from-fuchsia-300 via-sky-300 to-fuchsia-300 bg-size-[200%_100%] bg-clip-text text-lg font-semibold text-transparent"
           >
-            <motion.div {...float(0)} className="rounded-xl bg-white/[0.08] p-4 ring-1 ring-white/15 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs text-white/70">
-                <UtensilsCrossed className="size-3.5" /> {t("dashboard.mealRate")}
-              </div>
-              <p className="tabular mt-1.5 text-2xl font-semibold">{money(132.65)}</p>
-              <div className="mt-3 flex h-8 items-end gap-1">
-                {[40, 55, 35, 70, 60, 85, 50, 65].map((h, i) => (
-                  <span key={i} className="flex-1 rounded-sm bg-white/25" style={{ height: `${h}%` }} />
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
-            className="absolute top-10 right-0 w-52"
-          >
-            <motion.div {...float(1.2)} className="rounded-xl bg-white/[0.08] p-4 ring-1 ring-white/15 backdrop-blur-sm">
-              <div className="flex items-center gap-2 text-xs text-white/70">
-                <ShoppingBasket className="size-3.5" /> {t("nav.bazar")}
-              </div>
-              <ul className="mt-2 space-y-1 text-xs">
-                <li className="flex justify-between"><span className="text-white/70">{t("foodCategories.rice")}</span><span className="tabular">{money(1200)}</span></li>
-                <li className="flex justify-between"><span className="text-white/70">{t("foodCategories.fish")}</span><span className="tabular">{money(800)}</span></li>
-                <li className="flex justify-between"><span className="text-white/70">{t("foodCategories.vegetable")}</span><span className="tabular">{money(450)}</span></li>
-              </ul>
-            </motion.div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.45, ease: EASE }}
-            className="absolute bottom-0 left-16 w-64"
-          >
-            <motion.div {...float(2.4)} className="flex items-center gap-3 rounded-xl bg-white p-3.5 text-slate-900 shadow-xl shadow-black/20">
-              <span className="flex size-9 items-center justify-center rounded-lg bg-violet-100 text-violet-700">
-                <Receipt className="size-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-xs text-slate-500">{t("accounts.balance")}</p>
-                <p className="tabular text-sm font-semibold text-emerald-600">+{money(40.75)} {t("accounts.advance")}</p>
-              </div>
-              <span className="tabular text-xs text-slate-400">{num(25)} {t("accounts.meals")}</span>
-            </motion.div>
-          </motion.div>
+            {t("auth.heroLine")}
+          </motion.p>
         </div>
+
+
+        <motion.ul
+          initial="hidden"
+          animate="show"
+          variants={{ show: { transition: { staggerChildren: 0.1, delayChildren: 1 } } }}
+          className="flex max-w-lg flex-wrap gap-2"
+        >
+          {FEATURES.map(({ key, icon: Icon }) => (
+            <motion.li
+              key={key}
+              variants={{ hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0 } }}
+              className="flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1.5 text-xs text-white/85 ring-1 ring-white/10"
+            >
+              <Icon className="size-3.5 text-violet-200" />
+              {t(key)}
+            </motion.li>
+          ))}
+        </motion.ul>
+      </div>
+    </aside>
+  )
+}
+
+const BUBBLES = [
+  { icon: UtensilsCrossed, top: "6%", left: "10%", tone: "from-fuchsia-400 to-violet-500", delay: 0 },
+  { icon: ShoppingBasket, top: "14%", left: "80%", tone: "from-sky-400 to-indigo-500", delay: 0.8 },
+  { icon: Calculator, top: "74%", left: "86%", tone: "from-amber-300 to-pink-500", delay: 1.6 },
+  { icon: Wallet, top: "80%", left: "4%", tone: "from-emerald-300 to-teal-500", delay: 2.4 },
+] as const
+
+/** Pure decoration: glowing core with spinning rings and floating icon bubbles (no data). */
+function Emblem() {
+  return (
+    <motion.div
+      aria-hidden
+      initial={{ opacity: 0, scale: 0.85 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.9, ease: EASE }}
+      className="relative size-64 xl:size-72"
+    >
+      {/* Glow */}
+      <div className="animate-auth-pulse absolute inset-[22%] rounded-full bg-linear-to-br from-fuchsia-500 via-violet-500 to-indigo-500 blur-2xl" />
+
+      {/* Rings */}
+      <div className="animate-auth-spin absolute inset-0 rounded-full border border-white/15">
+        <span className="absolute top-0 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fuchsia-300 shadow-[0_0_12px_4px] shadow-fuchsia-400/60" />
+      </div>
+      <div className="animate-auth-spin-reverse absolute inset-[12%] rounded-full border border-dashed border-white/20">
+        <span className="absolute bottom-0 left-1/2 size-2 -translate-x-1/2 translate-y-1/2 rounded-full bg-sky-300 shadow-[0_0_10px_3px] shadow-sky-400/60" />
+      </div>
+      <div className="animate-auth-spin-fast absolute inset-[26%] rounded-full border-2 border-transparent border-t-white/60 border-r-white/20" />
+
+      {/* Core */}
+      <div className="absolute inset-[34%] flex items-center justify-center rounded-full bg-white/10 ring-1 ring-white/25 backdrop-blur-md">
+        <motion.div
+          animate={{ rotate: [0, 8, -8, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <LogoMark className="size-14 bg-white/15 ring-1 ring-white/30" />
+        </motion.div>
       </div>
 
-      <ul className="relative z-10 grid gap-2.5 p-10 text-sm text-white/75 xl:px-16">
-        {FEATURES.map(({ key, icon: Icon }) => (
-          <li key={key} className="flex items-center gap-2.5">
-            <Icon className="size-4 text-brand-soft" />
-            {t(key)}
-          </li>
-        ))}
-      </ul>
-    </aside>
+      {/* Floating bubbles */}
+      {BUBBLES.map(({ icon: Icon, top, left, tone, delay }, i) => (
+        <motion.span
+          key={i}
+          initial={{ opacity: 0, scale: 0 }}
+          animate={{ opacity: 1, scale: 1, y: [0, -10, 0] }}
+          transition={{
+            opacity: { delay: 0.6 + i * 0.15, duration: 0.4 },
+            scale: { delay: 0.6 + i * 0.15, type: "spring", stiffness: 260, damping: 14 },
+            y: { delay: 1 + delay, duration: 4, repeat: Infinity, ease: "easeInOut" },
+          }}
+          className={cn(
+            "absolute flex size-11 items-center justify-center rounded-2xl bg-linear-to-br text-white shadow-lg shadow-black/30 ring-1 ring-white/30",
+            tone
+          )}
+          style={{ top, left }}
+        >
+          <Icon className="size-5" />
+        </motion.span>
+      ))}
+
+      {/* Sparkles */}
+      {[
+        { top: "2%", left: "52%", d: 0 },
+        { top: "48%", left: "-4%", d: 1.2 },
+        { top: "92%", left: "56%", d: 2.1 },
+        { top: "40%", left: "100%", d: 0.6 },
+      ].map((s, i) => (
+        <motion.span
+          key={`s${i}`}
+          className="absolute text-white"
+          style={{ top: s.top, left: s.left }}
+          animate={{ opacity: [0, 1, 0], scale: [0.4, 1, 0.4], rotate: [0, 90, 180] }}
+          transition={{ duration: 2.6, delay: s.d, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <Sparkles className="size-3.5" />
+        </motion.span>
+      ))}
+    </motion.div>
   )
 }
 
@@ -181,27 +239,102 @@ export function AuthCard({
   children,
   footer,
 }: {
-  title: string
-  description: string
-  children: React.ReactNode
-  footer?: React.ReactNode
+  title: string;
+  description: string;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+}) {
+  const { t } = useI18n();
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 28, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.6, ease: EASE }}
+      className="w-full max-w-[27rem]"
+    >
+      {/* 1px animated gradient border */}
+      <div className="relative rounded-[1.4rem] p-px shadow-2xl shadow-violet-500/10">
+        <div
+          aria-hidden
+          className="absolute inset-0 rounded-[1.4rem] bg-border"
+        />
+        <div
+          aria-hidden
+          className="auth-glow-border absolute inset-0 rounded-[1.4rem] opacity-90"
+        />
+        <div className="relative rounded-[calc(1.4rem-1px)] bg-card/95 p-6 backdrop-blur-xl sm:p-8">
+          <div className="mb-6">
+            <div className="relative mb-5 inline-flex">
+              {(
+                <motion.span
+                  aria-hidden
+                  className="absolute inset-0 rounded-xl bg-primary/40"
+                  animate={{ scale: [1, 1.6], opacity: [0.5, 0] }}
+                  transition={{
+                    duration: 2.2,
+                    repeat: Infinity,
+                    ease: "easeOut",
+                  }}
+                />
+              )}
+              <LogoMark className="relative size-11" />
+              <motion.span
+                aria-hidden
+                initial={{ scale: 0, rotate: -45 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{
+                  delay: 0.5,
+                  type: "spring",
+                  stiffness: 260,
+                  damping: 14,
+                }}
+                className="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-amber-400 text-amber-950 shadow"
+              >
+                <Sparkles className="size-3" />
+              </motion.span>
+            </div>
+            <h2 className="text-2xl font-bold tracking-tight">{title}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+          </div>
+          {children}
+          <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground">
+            <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+            {t("auth.secureNote")}
+          </p>
+        </div>
+      </div>
+      {footer && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.5 }}
+          className="mt-5 text-center text-sm text-muted-foreground"
+        >
+          {footer}
+        </motion.div>
+      )}
+    </motion.div>
+  );
+}
+
+/** Fade-up wrapper for form rows, staggered by index. */
+export function AuthRow({
+  index,
+  className,
+  children,
+}: {
+  index: number;
+  className?: string;
+  children: React.ReactNode;
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ duration: 0.5, ease: EASE }}
-      className="w-full max-w-[26rem]"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: 0.2 + index * 0.07, ease: EASE }}
+      className={className}
     >
-      <div className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
-        <div className="mb-6">
-          <LogoMark className="mb-5" />
-          <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
-        </div>
-        {children}
-      </div>
-      {footer && <div className="mt-5 text-center text-sm text-muted-foreground">{footer}</div>}
+      {children}
     </motion.div>
-  )
+  );
 }

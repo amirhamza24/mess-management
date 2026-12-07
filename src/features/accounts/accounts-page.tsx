@@ -118,7 +118,7 @@ function AccountsBody({ summary: s, cycle }: { summary: CycleSummary; cycle: Mon
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Figure label={t("accounts.totalFood")} value={money(s.food_total)} />
                 <Figure label={t("accounts.totalMeals")} value={num(s.total_meals, 1)} />
-                <Figure label={t("accounts.mealRate")} value={money(s.meal_rate, { fixed: true })} primary />
+                <Figure label={t("accounts.mealRate")} value={money(s.meal_rate, { rate: true })} primary />
               </div>
               <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">{t("accounts.formula")}</p>
             </CardContent>

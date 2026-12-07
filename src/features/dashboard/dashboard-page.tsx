@@ -93,10 +93,10 @@ function Hero() {
         </div>
         {canEdit && (
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" className="bg-white text-brand-deep hover:bg-white/90" nativeButton={false} render={<Link href="/meals" />}>
+            <Button size="sm" className="bg-white bg-none text-brand-deep shadow-none hover:bg-white/90" nativeButton={false} render={<Link href="/meals" />}>
               <UtensilsCrossed /> {t("meals.addDaily")}
             </Button>
-            <Button size="sm" className="bg-white/10 text-white ring-1 ring-white/20 hover:bg-white/20" nativeButton={false} render={<Link href="/bazar" />}>
+            <Button size="sm" className="bg-white/10 bg-none text-white shadow-none ring-1 ring-white/20 hover:bg-white/20" nativeButton={false} render={<Link href="/bazar" />}>
               <PlusCircle /> {t("bazar.add")}
             </Button>
           </div>
@@ -139,7 +139,7 @@ function ManagerDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary }
     { icon: Users, label: t("dashboard.totalMembers"), value: s.member_count, format: (n: number) => num(Math.round(n)) },
     { icon: UtensilsCrossed, label: t("dashboard.totalMeals"), value: s.total_meals, format: (n: number) => num(n, 1) },
     { icon: ShoppingBasket, label: t("dashboard.foodExpense"), value: s.food_total, format: fmtMoney, tone: "primary" as const },
-    { icon: Calculator, label: t("dashboard.mealRate"), value: s.meal_rate, format: (n: number) => money(n, { fixed: true }), tone: "primary" as const },
+    { icon: Calculator, label: t("dashboard.mealRate"), value: s.meal_rate, format: (n: number) => money(n, { rate: true }), tone: "primary" as const },
     { icon: Home, label: t("dashboard.houseRent"), value: s.rent_total, format: fmtMoney },
     { icon: Receipt, label: t("dashboard.otherExpense"), value: s.other_total, format: fmtMoney },
     { icon: Wallet, label: t("dashboard.totalPayments"), value: s.total_deposit, format: fmtMoney, tone: "success" as const },
@@ -219,7 +219,7 @@ function MemberDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary })
   const fmtMoney = (n: number) => money(n)
   const cards = [
     { icon: UtensilsCrossed, label: t("dashboard.myMeals"), value: me.meals, format: (n: number) => num(n, 1) },
-    { icon: Calculator, label: t("dashboard.myMealCost"), value: me.meal_cost, format: fmtMoney, tone: "primary" as const, hint: `${t("dashboard.mealRate")}: ${money(s.meal_rate, { fixed: true })}` },
+    { icon: Calculator, label: t("dashboard.myMealCost"), value: me.meal_cost, format: fmtMoney, tone: "primary" as const, hint: `${t("dashboard.mealRate")}: ${money(s.meal_rate, { rate: true })}` },
     { icon: Home, label: t("dashboard.myRent"), value: me.rent, format: fmtMoney },
     { icon: Receipt, label: t("dashboard.myOtherShare"), value: me.other_share, format: fmtMoney },
     { icon: CircleDollarSign, label: t("dashboard.totalPayable"), value: me.total_cost, format: fmtMoney },

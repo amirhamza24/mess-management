@@ -36,7 +36,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     <Button
       variant="ghost"
       size="icon"
-      className={cn("text-muted-foreground hover:text-foreground", className)}
+      className={cn("relative overflow-hidden text-muted-foreground hover:text-foreground", className)}
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={t("nav.theme")}
       title={isDark ? t("common.light") : t("common.dark")}

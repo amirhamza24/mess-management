@@ -58,7 +58,7 @@ export function SettlementTable({
               </span>
             </TableCell>
             <TableCell className="tabular text-right">{num(r.meals, 1)}</TableCell>
-            <TableCell className="tabular text-right text-muted-foreground">{money(mealRate, { fixed: true })}</TableCell>
+            <TableCell className="tabular text-right text-muted-foreground">{money(mealRate, { rate: true })}</TableCell>
             <TableCell className="tabular text-right">
               <TotalBazar row={r} />
             </TableCell>
@@ -133,7 +133,7 @@ export function SettlementCard({
 
       <div className="grid grid-cols-3 gap-2">
         <Stat icon={UtensilsCrossed} label={t("accounts.totalMeals")} value={num(row.meals, 1)} />
-        <Stat icon={Calculator} label={t("accounts.mealRate")} value={money(mealRate, { fixed: true })} />
+        <Stat icon={Calculator} label={t("accounts.mealRate")} value={money(mealRate, { rate: true })} />
         <Stat icon={ShoppingBasket} label={t("accounts.bazar")} value={money(row.paid)} />
       </div>
 

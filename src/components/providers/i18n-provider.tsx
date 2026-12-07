@@ -1,6 +1,7 @@
 "use client"
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react"
+import { toBanglaName } from "@/lib/bangla-name"
 import { LANG_COOKIE, translate, type Lang, type TKey, type TParams } from "@/i18n"
 import {
   formatDate,
@@ -15,13 +16,13 @@ interface I18nContextValue {
   lang: Lang
   setLang: (lang: Lang) => void
   t: (key: TKey, params?: TParams) => string
-  money: (value: unknown, opts?: { fixed?: boolean }) => string
+  money: (value: unknown, opts?: { fixed?: boolean; rate?: boolean }) => string
   num: (value: unknown, maxFraction?: number) => string
   date: (iso: string, style?: "short" | "long") => string
   weekday: (iso: string) => string
   monthName: (year: number, month: number) => string
   digits: (text: string | number) => string
-  /** Member name in the UI language: the Bangla spelling when set and the UI is Bangla. */
+  /** Name in the UI language. In Bangla: the saved Bangla spelling, else an automatic transliteration. */
   localName: (m: Named | null | undefined) => string
 }
 
@@ -53,7 +54,7 @@ export function I18nProvider({ initialLang, children }: { initialLang: Lang; chi
       weekday: (iso) => formatWeekday(iso, lang),
       monthName: (year, month) => formatMonth(year, month, lang),
       digits: (text) => localizeDigits(String(text), lang),
-      localName: (m) => (!m ? "—" : lang === "bn" && m.full_name_bn?.trim() ? m.full_name_bn.trim() : m.full_name),
+      localName: (m) => (!m ? "—" : lang === "bn" ? m.full_name_bn?.trim() || toBanglaName(m.full_name) : m.full_name),
     }),
     [lang, setLang]
   )

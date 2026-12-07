@@ -1,7 +1,8 @@
 // Monthly mess accounting. Pure and framework-free so it can be unit tested.
 //
 //   meal rate   = food expenses ÷ total meals          (food ONLY)
-//   meal cost   = member meals × meal rate
+//                 rounded to 1 decimal, half up: 58.88 → 58.9, 58.84 → 58.8
+//   meal cost   = member meals × meal rate (the rounded rate)
 //   other share = other expenses ÷ members active in the month
 //   total cost  = meal cost + other share
 //   paid        = bazar bought with own money + mess payments (deposits)
@@ -105,11 +106,15 @@ export function computeAccounting(input: AccountingInput): Accounting {
   const activeCount = input.members.filter((m) => m.status === "active").length
   const otherShareP = activeCount > 0 ? Math.round(otherP / activeCount) : 0
 
+  // Meal rate in paisa, rounded half up to 10 paisa (one decimal in taka).
+  // Exact rate (paisa) = foodP / (totalHalves / 2) = 2·foodP / totalHalves.
+  const rateP = totalHalves > 0 ? 10 * Math.floor((4 * foodP + 10 * totalHalves) / (20 * totalHalves)) : 0
+
   const members = [...input.members]
     .sort((a, b) => a.full_name.localeCompare(b.full_name))
     .map((m): SettlementLine => {
       const mh = halves(input.meals[m.member_id])
-      const mealCostP = totalHalves > 0 ? Math.round((mh * foodP) / totalHalves) : 0
+      const mealCostP = (mh * rateP) / 2
       const rentP = paisa(input.rent[m.member_id])
       const shareP = m.status === "active" ? otherShareP : 0
       const rentPaidP = paisa(input.rentPaid[m.member_id])
@@ -141,8 +146,7 @@ export function computeAccounting(input: AccountingInput): Accounting {
   return {
     food_total: taka(foodP),
     total_meals: totalHalves / 2,
-    // meal rate to 4 decimals: (foodP / 100) / (totalHalves / 2)
-    meal_rate: totalHalves > 0 ? Math.round((foodP * 200) / totalHalves) / 10000 : 0,
+    meal_rate: taka(rateP),
     rent_total: taka(sum(Object.values(input.rent).map(paisa))),
     other_total: taka(otherP),
     other_share: taka(otherShareP),

@@ -66,7 +66,7 @@ const STATUS_STYLE: Record<UserStatus, string> = {
 }
 
 export function UsersPage() {
-  const { t, date } = useI18n()
+  const { localName, t, date } = useI18n()
   const ask = useConfirm()
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -299,8 +299,8 @@ export function UsersPage() {
                   <TableRow key={u.id}>
                     <TableCell className="pl-4">
                       <span className="flex items-center gap-2.5 font-medium">
-                        <MemberAvatar name={u.name} className="size-8" />
-                        <span className="max-w-40 truncate">{u.name}</span>
+                        <MemberAvatar name={localName({ full_name: u.name })} className="size-8" />
+                        <span className="max-w-40 truncate">{localName({ full_name: u.name })}</span>
                         {u.id === me.user.id && <span className="text-xs font-normal text-primary">({t("users.you")})</span>}
                       </span>
                     </TableCell>
@@ -338,10 +338,10 @@ export function UsersPage() {
               return (
                 <li key={u.id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 flex-1 items-center gap-3">
-                    <MemberAvatar name={u.name} className="size-10" />
+                    <MemberAvatar name={localName({ full_name: u.name })} className="size-10" />
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-2 font-medium">
-                        <span className="truncate">{u.name}</span>
+                        <span className="truncate">{localName({ full_name: u.name })}</span>
                         {self && <span className="text-xs font-normal text-primary">({t("users.you")})</span>}
                         <span className={cn("rounded-full px-2 py-0.5 text-[0.7rem] font-medium", STATUS_STYLE[u.status])}>
                           {t(`users.${u.status}`)}
@@ -383,7 +383,7 @@ export function UsersPage() {
                   : confirm.kind === "suspend"
                     ? "users.suspendConfirmTitle"
                     : "users.deleteConfirmTitle",
-                { name: confirm.user.name }
+                { name: localName({ full_name: confirm.user.name }) }
               )
             : ""
         }

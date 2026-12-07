@@ -48,7 +48,13 @@ export async function me() {
   return {
     user,
     member: membership
-      ? { id: membership.id, role: membership.role, full_name: membership.full_name, avatar_url: membership.avatar_url }
+      ? {
+          id: membership.id,
+          role: membership.role,
+          full_name: membership.full_name,
+          full_name_bn: membership.full_name_bn,
+          avatar_url: membership.avatar_url,
+        }
       : null,
     mess,
   }

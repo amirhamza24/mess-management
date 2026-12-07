@@ -38,7 +38,7 @@ export const MemberReport = forwardRef<
           <div className="grid grid-cols-3 gap-2 @3xl:gap-3">
             <HeaderStat label={t("hisabReport.totalBazar")} value={money(s.food_total)} />
             <HeaderStat label={t("hisabReport.totalMeals")} value={num(s.total_meals, 1)} />
-            <HeaderStat label={t("hisabReport.mealRate")} value={money(s.meal_rate, { fixed: true })} highlight />
+            <HeaderStat label={t("hisabReport.mealRate")} value={money(s.meal_rate, { rate: true })} highlight />
           </div>
         </div>
       </div>
@@ -62,7 +62,7 @@ export const MemberReport = forwardRef<
                 <tr key={r.member_id} className={cn("border-t border-slate-100", i % 2 === 1 && "bg-slate-50/70")}>
                   <td className="px-4 py-2.5 font-medium">{localName(r)}</td>
                   <td className="px-3 py-2.5 text-right">{num(r.meals, 1)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-500">{money(s.meal_rate, { fixed: true })}</td>
+                  <td className="px-3 py-2.5 text-right text-slate-500">{money(s.meal_rate, { rate: true })}</td>
                   <td className="px-3 py-2.5 text-right">{money(r.paid)}</td>
                   <td className="px-3 py-2.5 text-right font-medium">{money(r.total_cost)}</td>
                   <td className="px-4 py-2.5 text-right">
@@ -131,7 +131,7 @@ function MemberCard({ row, mealRate }: { row: SettlementRow; mealRate: number })
 
       <div className="grid grid-cols-3 gap-2 px-4 pt-3">
         <MiniStat icon={UtensilsCrossed} label={t("accounts.totalMeals")} value={num(row.meals, 1)} />
-        <MiniStat icon={Calculator} label={t("accounts.mealRate")} value={money(mealRate, { fixed: true })} />
+        <MiniStat icon={Calculator} label={t("accounts.mealRate")} value={money(mealRate, { rate: true })} />
         <MiniStat icon={ShoppingBasket} label={t("accounts.bazar")} value={money(row.paid)} />
       </div>
 
@@ -147,7 +147,7 @@ function MemberCard({ row, mealRate }: { row: SettlementRow; mealRate: number })
             {t("accounts.expense")}
             {row.other_share <= 0.005 && (
               <span className="ml-1 text-[0.65rem] text-slate-400">
-                ({num(row.meals, 1)} × {money(mealRate, { fixed: true })})
+                ({num(row.meals, 1)} × {money(mealRate, { rate: true })})
               </span>
             )}
           </span>

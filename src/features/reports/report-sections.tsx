@@ -14,7 +14,7 @@ export function useMonthlyReportRows(s: CycleSummary) {
     { label: t("reports.totalMembers"), value: num(s.member_count) },
     { label: t("reports.totalMeals"), value: num(s.total_meals, 1) },
     { label: t("reports.foodExpense"), value: money(s.food_total) },
-    { label: t("reports.mealRate"), value: money(s.meal_rate, { fixed: true }) },
+    { label: t("reports.mealRate"), value: money(s.meal_rate, { rate: true }) },
     { label: t("reports.otherExpenses"), value: money(s.other_total) },
     { label: t("reports.totalPayments"), value: money(s.total_deposit), tone: "success" },
     { label: t("reports.totalDue"), value: money(s.total_due), tone: "danger" },

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useQueryClient } from "@tanstack/react-query"
 import { Loader2 } from "lucide-react"
 import { useEffect, useState } from "react"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import type { z } from "zod"
 import { Field } from "@/components/common/field"
@@ -24,6 +24,7 @@ import { useConfirmSave } from "@/components/providers/confirm-provider"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { useMess } from "@/features/mess/mess-provider"
 import { errorKey } from "@/lib/errors"
+import { toBanglaName } from "@/lib/bangla-name"
 import { todayISO } from "@/lib/format"
 import { qk } from "@/lib/query-keys"
 import { createMember, updateMember } from "@/actions/members"
@@ -57,6 +58,8 @@ export function MemberFormDialog({
     defaultValues: { full_name: "", full_name_bn: "", email: "", phone: "", joined_at: todayISO() },
   })
   const { errors, isSubmitting } = form.formState
+  const englishName = useWatch({ control: form.control, name: "full_name" })
+  const autoBn = toBanglaName(englishName?.trim() ?? "")
 
   useEffect(() => {
     if (!open) return
@@ -110,7 +113,7 @@ export function MemberFormDialog({
               <Input id="m-name" placeholder={t("auth.placeholderName")} aria-invalid={!!errors.full_name} {...form.register("full_name")} />
             </Field>
             <Field label={t("members.nameBn")} htmlFor="m-name-bn" optional error={errors.full_name_bn?.message} hint={t("members.nameBnHint")}>
-              <Input id="m-name-bn" lang="bn" placeholder={t("members.nameBnPlaceholder")} aria-invalid={!!errors.full_name_bn} {...form.register("full_name_bn")} />
+              <Input id="m-name-bn" lang="bn" placeholder={autoBn || t("members.nameBnPlaceholder")} aria-invalid={!!errors.full_name_bn} {...form.register("full_name_bn")} />
             </Field>
           </div>
           <Field label={t("members.email")} htmlFor="m-email" optional error={errors.email?.message} hint={t("members.emailHint")}>

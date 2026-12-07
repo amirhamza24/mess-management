@@ -209,7 +209,7 @@ function HisabCard({
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-bold">{localName(row)}</p>
             <p className="text-xs text-slate-500">
-              {num(row.meals, 1)} {t("accounts.meals")} · {t("hisabCard.mealRate")} {money(mealRate, { fixed: true })}
+              {num(row.meals, 1)} {t("accounts.meals")} · {t("hisabCard.mealRate")} {money(mealRate, { rate: true })}
             </p>
           </div>
         </div>

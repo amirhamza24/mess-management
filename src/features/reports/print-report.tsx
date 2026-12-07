@@ -82,7 +82,7 @@ function PrintBody({ cycleId }: { cycleId: string }) {
             <tbody>
               <tr><td className="py-1 text-slate-500">{t("accounts.totalMeals")}</td><td className="tabular py-1 text-right font-medium">{num(s.total_meals, 1)}</td></tr>
               <tr><td className="py-1 text-slate-500">{t("accounts.totalFood")}</td><td className="tabular py-1 text-right font-medium">{money(s.food_total)}</td></tr>
-              <tr><td className="py-1 text-slate-500">{t("accounts.mealRate")}</td><td className="tabular py-1 text-right font-bold">{money(s.meal_rate, { fixed: true })}</td></tr>
+              <tr><td className="py-1 text-slate-500">{t("accounts.mealRate")}</td><td className="tabular py-1 text-right font-bold">{money(s.meal_rate, { rate: true })}</td></tr>
             </tbody>
           </table>
         </section>
@@ -139,7 +139,7 @@ function PrintBody({ cycleId }: { cycleId: string }) {
                   <tr key={r.member_id} className="print-avoid-break border-t border-slate-200">
                     <td className="px-2 py-1.5 font-medium">{localName(r)}</td>
                     <td className="px-2 py-1.5 text-right">{num(r.meals, 1)}</td>
-                    <td className="px-2 py-1.5 text-right">{money(s.meal_rate, { fixed: true })}</td>
+                    <td className="px-2 py-1.5 text-right">{money(s.meal_rate, { rate: true })}</td>
                     <td className="px-2 py-1.5 text-right">{money(r.paid)}</td>
                     <td className="px-2 py-1.5 text-right font-semibold">{money(r.total_cost)}</td>
                     <td className={`px-2 py-1.5 text-right font-semibold ${due ? "text-red-700" : adv ? "text-emerald-700" : ""}`}>

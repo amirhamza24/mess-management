@@ -87,7 +87,7 @@ function MealsContent({ cycle }: { cycle: MonthlyCycle }) {
             {t("meals.monthTotal")}: <strong className="text-foreground">{num(summary.data?.total_meals ?? 0, 1)}</strong>
           </span>
           <span>
-            {t("dashboard.mealRate")}: <strong className="text-foreground">{money(summary.data?.meal_rate ?? 0, { fixed: true })}</strong>
+            {t("dashboard.mealRate")}: <strong className="text-foreground">{money(summary.data?.meal_rate ?? 0, { rate: true })}</strong>
           </span>
           {!loading && meals.length > 0 && (
             <MealSheetDownload cycle={cycle} members={members} meals={meals} messName={mess.name} />

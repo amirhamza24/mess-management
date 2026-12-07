@@ -1,7 +1,7 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { LogOut, Menu, Settings, UserCircle2 } from "lucide-react"
+import { ChevronRight, Crown, Home, LogOut, Mail, Menu, Settings, UserCircle2, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useState } from "react"
@@ -130,41 +130,138 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
 function UserMenu() {
   const { t } = useI18n()
-  const { displayName, me, isManager } = useMess()
+  const { displayName, me, mess, isManager } = useMess()
   const logout = useSignOut()
   const router = useRouter()
+  const avatar = me.member?.avatar_url
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <Button variant="ghost" size="icon" className="rounded-full" aria-label={t("nav.profile")}>
-            <MemberAvatar name={displayName} src={me.member?.avatar_url} />
-          </Button>
+          <button
+            type="button"
+            aria-label={t("nav.profile")}
+            className="group relative rounded-full p-[2px] outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <span aria-hidden className="absolute inset-0 rounded-full bg-linear-to-tr from-violet-600 via-fuchsia-500 to-indigo-500 transition-transform duration-500 group-hover:rotate-180" />
+            <span className="relative block rounded-full bg-background p-[2px]">
+              <MemberAvatar name={displayName} src={avatar} />
+            </span>
+            <span aria-hidden className="absolute right-0 bottom-0 size-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />
+          </button>
         }
       />
-      <DropdownMenuContent align="end" className="w-60">
+      <DropdownMenuContent align="end" sideOffset={8} className="w-76 overflow-hidden p-0">
+        {/* Gradient profile header */}
         <DropdownMenuGroup>
-          <DropdownMenuLabel className="flex flex-col gap-0.5 py-2">
-            <span className="truncate text-sm font-medium text-foreground">{displayName}</span>
-            <span className="truncate text-xs font-normal">{me.user.email}</span>
-            <span className="mt-1 text-[0.7rem] font-medium text-primary">
-              {t(isManager ? "roles.manager" : "roles.member")}
-            </span>
+          <DropdownMenuLabel className="relative overflow-hidden p-0 font-normal">
+            <div className="relative flex flex-col items-center bg-linear-to-br from-violet-600 via-fuchsia-600 to-indigo-600 px-4 pt-4 pb-11 text-white">
+              <span aria-hidden className="absolute -top-10 -right-8 size-32 rounded-full border border-white/20" />
+              <span aria-hidden className="absolute -top-4 -right-2 size-20 rounded-full border border-white/15" />
+              <span aria-hidden className="absolute -bottom-12 -left-6 size-28 rounded-full bg-white/10 blur-xl" />
+              <span className="relative inline-flex items-center gap-1 rounded-full bg-white/15 px-2 py-0.5 text-[0.65rem] font-semibold tracking-wide ring-1 ring-white/25 backdrop-blur">
+                {isManager ? <Crown className="size-3 text-amber-300" /> : <UserRound className="size-3" />}
+                {t(isManager ? "roles.manager" : "roles.member")}
+              </span>
+              <p className="relative mt-2 flex items-center gap-1.5 truncate text-xs text-white/80">
+                <Home className="size-3.5 shrink-0" />
+                <span className="truncate">{mess.name}</span>
+              </p>
+            </div>
+            <div className="relative -mt-9 flex flex-col items-center px-4 text-center">
+              <span className="shrink-0 rounded-full bg-linear-to-tr from-violet-600 via-fuchsia-500 to-indigo-500 p-[3px]">
+                <span className="block rounded-full bg-popover p-[2px]">
+                  <MemberAvatar name={displayName} src={avatar} className="size-14 text-base" />
+                </span>
+              </span>
+              <div className="mt-2 w-full min-w-0">
+                <p className="truncate text-base font-semibold text-foreground">{displayName}</p>
+                <p className="flex items-center justify-center gap-1 truncate text-xs text-muted-foreground">
+                  <Mail className="size-3 shrink-0" />
+                  <span className="truncate">{me.user.email}</span>
+                </p>
+              </div>
+            </div>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push("/profile")}>
-          <UserCircle2 /> {t("nav.profile")}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push("/settings")}>
-          <Settings /> {t("nav.settings")}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={logout}>
-          <LogOut /> {t("nav.logout")}
-        </DropdownMenuItem>
+
+        <div className="grid gap-1 p-2 pt-3">
+          <MenuRow
+            icon={UserCircle2}
+            tone="from-violet-500 to-indigo-500"
+            label={t("nav.profile")}
+            hint={t("nav.profileHint")}
+            onClick={() => router.push("/profile")}
+          />
+          <MenuRow
+            icon={Settings}
+            tone="from-fuchsia-500 to-violet-500"
+            label={t("nav.settings")}
+            hint={t("nav.settingsHint")}
+            onClick={() => router.push("/settings")}
+          />
+        </div>
+
+        <div className="mx-2 flex items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2">
+          <LanguageSwitch />
+          <ThemeToggle className="size-8" />
+        </div>
+
+        <DropdownMenuSeparator className="mx-2 my-2" />
+        <div className="p-2 pt-0">
+          <MenuRow
+            icon={LogOut}
+            tone="from-rose-500 to-red-600"
+            label={t("nav.logout")}
+            hint={t("nav.logoutHint")}
+            onClick={logout}
+            danger
+          />
+        </div>
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+}
+
+function MenuRow({
+  icon: Icon,
+  tone,
+  label,
+  hint,
+  onClick,
+  danger,
+}: {
+  icon: typeof Settings
+  tone: string
+  label: string
+  hint: string
+  onClick: () => void
+  danger?: boolean
+}) {
+  return (
+    <DropdownMenuItem
+      onClick={onClick}
+      className={cn(
+        "group/row cursor-pointer gap-3 rounded-xl px-2 py-2 transition-colors focus:bg-transparent",
+        danger
+          ? "focus:bg-linear-to-r focus:from-rose-500/10 focus:to-red-500/5"
+          : "focus:bg-linear-to-r focus:from-violet-500/10 focus:via-fuchsia-500/10 focus:to-indigo-500/5"
+      )}
+    >
+      <span
+        className={cn(
+          "flex size-9 shrink-0 items-center justify-center rounded-lg bg-linear-to-br text-white shadow-sm transition-transform duration-300 group-focus/row:scale-110 group-focus/row:-rotate-6",
+          tone
+        )}
+      >
+        <Icon className="size-4 text-white!" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={cn("block text-sm font-medium", danger ? "text-destructive!" : "text-foreground!")}>{label}</span>
+        <span className="block truncate text-xs text-muted-foreground!">{hint}</span>
+      </span>
+      <ChevronRight className="size-4 text-muted-foreground! opacity-0 transition-all duration-300 group-focus/row:translate-x-0.5 group-focus/row:opacity-100" />
+    </DropdownMenuItem>
   )
 }
 

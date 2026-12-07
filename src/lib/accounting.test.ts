@@ -39,16 +39,17 @@ test("member settlement: due and advance", () => {
   })
   const a = r.members.find((m) => m.member_id === "a")!
   const b = r.members.find((m) => m.member_id === "b")!
-  assert.equal(a.meal_cost, 3315.75)
+  assert.equal(r.meal_rate, 132.6) // 132.63 rounded to 1 decimal
+  assert.equal(a.meal_cost, 3315)
   assert.equal(a.other_share, 643)
-  assert.equal(a.total_cost, 3958.75) // rent is not part of the mess hisab
+  assert.equal(a.total_cost, 3958) // rent is not part of the mess hisab
   assert.equal(a.paid, 4000) // rent payment excluded
-  assert.equal(a.balance, -41.25) // advance
+  assert.equal(a.balance, -42) // advance
   assert.equal(a.rent, 2000)
   assert.equal(a.rent_paid, 2000)
-  assert.equal(b.balance, 2958.75) // due
-  assert.equal(r.total_due, 2958.75)
-  assert.equal(r.total_advance, 41.25)
+  assert.equal(b.balance, 2958) // due
+  assert.equal(r.total_due, 2958)
+  assert.equal(r.total_advance, 42)
   assert.equal(r.total_paid, 5000)
 })
 
@@ -63,8 +64,25 @@ test("half meals and rounding stay exact", () => {
     otherByCategory: {},
   })
   assert.equal(r.total_meals, 10.5)
-  assert.equal(r.meal_rate, 190.4762)
-  assert.equal(r.members.find((m) => m.member_id === "a")!.meal_cost, 571.43)
+  assert.equal(r.meal_rate, 190.5) // 190.476… rounded to 1 decimal
+  assert.equal(r.members.find((m) => m.member_id === "a")!.meal_cost, 571.5)
+})
+
+test("meal rate rounds to 1 decimal, half up", () => {
+  const rate = (food: number) =>
+    computeAccounting({
+      members: [member("a")],
+      meals: { a: 100 },
+      rent: {},
+      paid: {},
+      rentPaid: {},
+      foodByCategory: { rice: food },
+      otherByCategory: {},
+    }).meal_rate
+  assert.equal(rate(5888), 58.9) // 58.88 → 58.9
+  assert.equal(rate(5885), 58.9) // 58.85 → 58.9
+  assert.equal(rate(5884), 58.8) // 58.84 → 58.8
+  assert.equal(rate(5880), 58.8)
 })
 
 test("removed members keep their meals but skip the other-expense share", () => {

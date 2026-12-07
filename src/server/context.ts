@@ -24,6 +24,7 @@ export const getMembership = cache(async (userId: string) =>
       id: true,
       role: true,
       full_name: true,
+      full_name_bn: true,
       avatar_url: true,
       mess: {
         select: {

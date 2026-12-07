@@ -41,7 +41,7 @@ export const BazarHisabReport = forwardRef<
           <div className="grid grid-cols-3 gap-2 @3xl:gap-3">
             <HeaderStat icon={ShoppingBasket} label={t("hisabReport.totalBazar")} value={money(s.food_total)} />
             <HeaderStat icon={UtensilsCrossed} label={t("hisabReport.totalMeals")} value={num(s.total_meals, 1)} />
-            <HeaderStat icon={Calculator} label={t("hisabReport.mealRate")} value={money(s.meal_rate, { fixed: true })} highlight />
+            <HeaderStat icon={Calculator} label={t("hisabReport.mealRate")} value={money(s.meal_rate, { rate: true })} highlight />
           </div>
         </div>
       </div>
@@ -84,7 +84,7 @@ export const BazarHisabReport = forwardRef<
               <Op icon={Divide} />
               <FormulaBox label={t("hisabReport.totalMeals")} value={num(s.total_meals, 1)} />
               <Op text="=" />
-              <FormulaBox label={t("hisabReport.mealRate")} value={money(s.meal_rate, { fixed: true })} strong />
+              <FormulaBox label={t("hisabReport.mealRate")} value={money(s.meal_rate, { rate: true })} strong />
             </div>
             {s.other_total > 0 && (
               <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-100">
@@ -123,7 +123,7 @@ export const BazarHisabReport = forwardRef<
                   <tr key={r.member_id} className={cn("border-t border-slate-100", i % 2 === 1 && "bg-slate-50/70")}>
                     <td className="px-3 py-2.5 font-medium">{localName(r)}</td>
                     <td className="px-3 py-2.5 text-right">{num(r.meals, 1)}</td>
-                    <td className="px-3 py-2.5 text-right text-slate-500">{money(s.meal_rate, { fixed: true })}</td>
+                    <td className="px-3 py-2.5 text-right text-slate-500">{money(s.meal_rate, { rate: true })}</td>
                     <td className="px-3 py-2.5 text-right text-sky-700">{money(r.paid)}</td>
                     <td className="px-3 py-2.5 text-right font-semibold">{money(r.total_cost)}</td>
                     <td className="px-3 py-2.5 text-right">

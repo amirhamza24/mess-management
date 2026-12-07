@@ -24,9 +24,10 @@ export function toNumber(value: unknown): number {
 }
 
 /** ৳1,250 or ৳1,250.50 — shows decimals only when they exist. */
-export function formatMoney(value: unknown, lang: Lang, opts: { fixed?: boolean } = {}) {
+/** fixed: always 2 decimals · rate: meal rate, always 1 decimal (৳58.9). */
+export function formatMoney(value: unknown, lang: Lang, opts: { fixed?: boolean; rate?: boolean } = {}) {
   const n = toNumber(value)
-  const formatted = nf(lang, opts.fixed ? 2 : 0, 2).format(Math.abs(n))
+  const formatted = (opts.rate ? nf(lang, 1, 1) : nf(lang, opts.fixed ? 2 : 0, 2)).format(Math.abs(n))
   return `${n < 0 ? "-" : ""}৳${formatted}`
 }
 

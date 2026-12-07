@@ -16,7 +16,7 @@ Simple mess management for Bangladesh. Track meals, bazar and house rent, and ge
 
 | Item        | Formula                                                                     |
 | ----------- | --------------------------------------------------------------------------- |
-| Meal rate   | Total bazar ÷ Total meals                                                   |
+| Meal rate   | Total bazar ÷ Total meals, rounded to 1 decimal (58.88 → 58.9)              |
 | Expense     | Member's meals × Meal rate                                                  |
 | Total bazar | Bazar the member bought (+ any deposit)                                     |
 | Balance     | Total bazar − Expense: positive = **will receive**, negative = **will pay** |
