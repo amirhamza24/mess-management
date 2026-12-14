@@ -30,28 +30,38 @@ export async function startMonth(values: z.input<typeof startSchema>) {
     const members = await db.member.findMany({ where: { id: { in: memberIds }, mess_id: messId }, select: { id: true } })
     if (members.length === 0) throw new AppError("NO_MEMBERS")
 
-    const cycle = await db.$transaction(async (tx) => {
-      const created = await tx.monthlyCycle.create({ data: { mess_id: messId, year, month } })
-      for (const { id } of members) {
-        const last = await tx.houseRent.findFirst({
-          where: {
-            member_id: id,
-            cycle: { mess_id: messId, OR: [{ year: { lt: year } }, { year, month: { lt: month } }] },
-          },
-          orderBy: [{ cycle: { year: "desc" } }, { cycle: { month: "desc" } }],
-          select: { amount: true },
-        })
-        await tx.monthlyMember.create({ data: { monthly_cycle_id: created.id, member_id: id } })
-        await tx.houseRent.create({
-          data: { monthly_cycle_id: created.id, member_id: id, amount: last?.amount ?? 0 },
-        })
-      }
-      await tx.member.updateMany({
-        where: { id: { in: members.map((m) => m.id) }, status: { not: "active" } },
-        data: { status: "active", left_at: null },
-      })
-      return created
+    const ids = members.map((m) => m.id)
+
+    // Latest previous rent per member, read once outside the transaction
+    // (rows come newest first, so the first one seen per member wins).
+    const previous = await db.houseRent.findMany({
+      where: {
+        member_id: { in: ids },
+        cycle: { mess_id: messId, OR: [{ year: { lt: year } }, { year, month: { lt: month } }] },
+      },
+      orderBy: [{ cycle: { year: "desc" } }, { cycle: { month: "desc" } }],
+      select: { member_id: true, amount: true },
     })
+    const lastRent = new Map<string, (typeof previous)[number]["amount"]>()
+    for (const r of previous) if (!lastRent.has(r.member_id)) lastRent.set(r.member_id, r.amount)
+
+    const cycle = await db.$transaction(
+      async (tx) => {
+        const created = await tx.monthlyCycle.create({ data: { mess_id: messId, year, month } })
+        await tx.monthlyMember.createMany({
+          data: ids.map((id) => ({ monthly_cycle_id: created.id, member_id: id })),
+        })
+        await tx.houseRent.createMany({
+          data: ids.map((id) => ({ monthly_cycle_id: created.id, member_id: id, amount: lastRent.get(id) ?? 0 })),
+        })
+        await tx.member.updateMany({
+          where: { id: { in: ids }, status: { not: "active" } },
+          data: { status: "active", left_at: null },
+        })
+        return created
+      },
+      { timeout: 15000 },
+    )
     return { id: cycle.id }
   })
 }

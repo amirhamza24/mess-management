@@ -337,6 +337,7 @@ export const en = {
     totalFood: "Total food expense",
     entries: "Entries",
     mealRate: "Current meal rate",
+    byMember: "Bazar by member",
     added: "Bazar expense saved successfully.",
     updated: "Bazar expense updated successfully.",
     deleted: "Bazar expense deleted.",

@@ -96,6 +96,22 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
     return [...map.entries()].sort((a, b) => b[1] - a[1])
   }, [rows])
 
+  // Food only: what each member of this month bought (members with nothing show ৳0),
+  // plus bazar bought from the mess fund (paid_by = null) when there is any.
+  const byBuyer = useMemo(() => {
+    if (kind !== "food") return []
+    const map = new Map<string, number>(members.map((m) => [m.id, 0]))
+    let fund = 0
+    for (const r of rows) {
+      if (r.paid_by) map.set(r.paid_by, (map.get(r.paid_by) ?? 0) + toNumber(r.amount))
+      else fund += toNumber(r.amount)
+    }
+    const list = [...map.entries()]
+      .map(([id, amount]) => ({ id, name: nameOf(id), amount }))
+      .sort((a, b) => b.amount - a.amount || a.name.localeCompare(b.name))
+    return fund > 0 ? [...list, { id: "", name: t("bazar.messFund"), amount: fund }] : list
+  }, [kind, members, rows, nameOf, t])
+
   const openAdd = () => {
     setEditing(null)
     setFormOpen(true)
@@ -177,6 +193,25 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
             )}
           </StaggerItem>
         </Stagger>
+      )}
+
+      {byBuyer.length > 0 && (
+        <Card className="gap-3 p-4 shadow-xs">
+          <h2 className="text-sm font-semibold">{t("bazar.byMember")}</h2>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {byBuyer.map((b) => (
+              <div
+                key={b.id || "fund"}
+                className="flex items-center justify-between gap-3 rounded-lg border bg-muted/30 px-3 py-2 text-sm"
+              >
+                <span className={cn("truncate", !b.id && "text-muted-foreground")}>{b.name}</span>
+                <span className={cn("tabular shrink-0 font-semibold", b.amount === 0 && "text-muted-foreground")}>
+                  {money(b.amount)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
       )}
 
       <div className="flex items-start gap-2 rounded-lg bg-accent/50 px-3.5 py-2.5 text-sm text-accent-foreground">

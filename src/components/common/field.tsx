@@ -29,7 +29,7 @@ export function Field({
   const { t } = useI18n()
   const message = error ? (error.includes(".") ? t(error as TKey) : error) : undefined
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid content-start gap-1.5", className)}>
       {label && (
         <Label htmlFor={htmlFor} className="text-[0.8rem] font-medium text-foreground/90">
           {label}

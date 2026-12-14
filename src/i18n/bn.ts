@@ -338,6 +338,7 @@ export const bn: Dictionary = {
     totalFood: "মোট খাবার খরচ",
     entries: "এন্ট্রি",
     mealRate: "বর্তমান মিল রেট",
+    byMember: "সদস্য অনুযায়ী বাজার",
     added: "বাজার খরচ সফলভাবে সংরক্ষিত হয়েছে।",
     updated: "বাজার খরচ আপডেট হয়েছে।",
     deleted: "বাজার খরচ মুছে ফেলা হয়েছে।",
