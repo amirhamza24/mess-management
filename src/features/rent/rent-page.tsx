@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { useQuery } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { CheckCircle2, History, Home, Info, Loader2, MoreHorizontal, Pencil, Wallet, Clock } from "lucide-react"
@@ -145,19 +146,19 @@ function RentContent({ cycle }: { cycle: MonthlyCycle }) {
           <StaggerItem className="col-span-2 lg:col-span-1">
             <StatCard
               icon={Home}
-              tone="primary"
+              color="sky"
               label={isManager ? t("rent.totalRent") : t("rent.myRent")}
               value={isManager ? totalRent : rows[0]?.amount ?? 0}
               format={(n) => money(n)}
             />
           </StaggerItem>
           <StaggerItem>
-            <StatCard icon={Wallet} tone="success" label={t("rent.collected")} value={collected} format={(n) => money(n)} />
+            <StatCard icon={Wallet} color="teal" label={t("rent.collected")} value={collected} format={(n) => money(n)} />
           </StaggerItem>
           <StaggerItem>
             <StatCard
               icon={Clock}
-              tone="danger"
+              color="rose"
               label={t("rent.remaining")}
               value={rows.reduce((s, r) => s + r.due, 0)}
               format={(n) => money(n)}
@@ -175,7 +176,7 @@ function RentContent({ cycle }: { cycle: MonthlyCycle }) {
         <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4">
           <p className="text-sm font-medium">
             {isManager ? `${t("rent.totalRent")}: ` : ""}
-            {isManager && <span className="tabular font-semibold">{money(totalRent)}</span>}
+            {isManager && <span className="tabular font-semibold"><Money value={totalRent} /></span>}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" nativeButton={false} render={<Link href={`/members/${memberId}`} />}>
@@ -217,9 +218,9 @@ function RentContent({ cycle }: { cycle: MonthlyCycle }) {
                     </span>
                     {r.rent.note && <span className="mt-0.5 block text-xs text-muted-foreground">{r.rent.note}</span>}
                   </TableCell>
-                  <TableCell className="tabular text-right font-semibold">{money(r.amount)}</TableCell>
-                  <TableCell className="tabular text-right text-success">{money(r.paid)}</TableCell>
-                  <TableCell className="tabular hidden text-right text-destructive sm:table-cell">{r.due > 0 ? money(r.due) : "—"}</TableCell>
+                  <TableCell className="tabular text-right font-semibold"><Money value={r.amount} /></TableCell>
+                  <TableCell className="tabular text-right text-success"><Money value={r.paid} /></TableCell>
+                  <TableCell className="tabular hidden text-right text-destructive sm:table-cell">{r.due > 0 ? <Money value={r.due} /> : "—"}</TableCell>
                   <TableCell><StatusBadge status={r.status} /></TableCell>
                   {canEdit && (
                     <TableCell className="pr-4 text-right">
@@ -249,10 +250,10 @@ function RentContent({ cycle }: { cycle: MonthlyCycle }) {
               <TableFooter>
                 <TableRow>
                   <TableCell className="pl-4 font-semibold">{t("common.total")}</TableCell>
-                  <TableCell className="tabular text-right font-semibold">{money(rows.reduce((s, r) => s + r.amount, 0))}</TableCell>
-                  <TableCell className="tabular text-right font-semibold text-success">{money(rows.reduce((s, r) => s + r.paid, 0))}</TableCell>
+                  <TableCell className="tabular text-right font-semibold"><Money value={rows.reduce((s, r) => s + r.amount, 0)} /></TableCell>
+                  <TableCell className="tabular text-right font-semibold text-success"><Money value={rows.reduce((s, r) => s + r.paid, 0)} /></TableCell>
                   <TableCell className="tabular hidden text-right font-semibold text-destructive sm:table-cell">
-                    {money(rows.reduce((s, r) => s + r.due, 0))}
+                    <Money value={rows.reduce((s, r) => s + r.due, 0)} />
                   </TableCell>
                   <TableCell colSpan={canEdit ? 2 : 1} />
                 </TableRow>
@@ -386,7 +387,7 @@ function SetAllRentDialog({
         </Field>
         {valid && (
           <p className="text-sm text-muted-foreground">
-            {t("rent.totalRent")}: <span className="tabular font-semibold text-foreground">{money(value * count)}</span>
+            {t("rent.totalRent")}: <span className="tabular font-semibold text-foreground"><Money value={value * count} /></span>
           </p>
         )}
         <DialogFooter>

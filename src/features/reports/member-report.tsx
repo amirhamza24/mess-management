@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { ArrowDownLeft, ArrowUpRight, Calculator, CheckCircle2, ShoppingBasket, UtensilsCrossed } from "lucide-react"
 import { forwardRef } from "react"
 import { useI18n } from "@/components/providers/i18n-provider"
@@ -19,7 +20,7 @@ export const MemberReport = forwardRef<
   HTMLDivElement,
   { s: CycleSummary; messName: string; month: string; className?: string }
 >(function MemberReport({ s, messName, month, className }, ref) {
-  const { localName, t, money, num, date } = useI18n()
+  const { localName, t, num, date } = useI18n()
   const rows = s.members
   const total = (k: "meals" | "paid" | "total_cost") => rows.reduce((a, r) => a + r[k], 0)
 
@@ -36,14 +37,14 @@ export const MemberReport = forwardRef<
             </p>
           </div>
           <div className="grid grid-cols-3 gap-2 @3xl:gap-3">
-            <HeaderStat label={t("hisabReport.totalBazar")} value={money(s.food_total)} />
+            <HeaderStat label={t("hisabReport.totalBazar")} value={<Money value={s.food_total} />} />
             <HeaderStat label={t("hisabReport.totalMeals")} value={num(s.total_meals, 1)} />
-            <HeaderStat label={t("hisabReport.mealRate")} value={money(s.meal_rate, { rate: true })} highlight />
+            <HeaderStat label={t("hisabReport.mealRate")} value={<Money value={s.meal_rate} rate />} highlight />
           </div>
         </div>
       </div>
 
-      <div className="grid gap-7 px-5 py-6 @3xl:px-8">
+      <div className="grid grid-cols-1 gap-7 px-5 py-6 @3xl:px-8">
         {/* Table */}
         <div className="scrollbar-thin overflow-x-auto rounded-2xl ring-1 ring-slate-200">
           <table className="tabular w-full min-w-[38rem] text-sm">
@@ -52,8 +53,8 @@ export const MemberReport = forwardRef<
                 <th className="px-4 py-2.5 text-left font-semibold">{t("common.member")}</th>
                 <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.totalMeals")}</th>
                 <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.mealRate")}</th>
-                <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.totalBazar")}</th>
                 <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.expense")}</th>
+                <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.totalBazar")}</th>
                 <th className="px-4 py-2.5 text-right font-semibold">{t("accounts.balance")}</th>
               </tr>
             </thead>
@@ -62,9 +63,9 @@ export const MemberReport = forwardRef<
                 <tr key={r.member_id} className={cn("border-t border-slate-100", i % 2 === 1 && "bg-slate-50/70")}>
                   <td className="px-4 py-2.5 font-medium">{localName(r)}</td>
                   <td className="px-3 py-2.5 text-right">{num(r.meals, 1)}</td>
-                  <td className="px-3 py-2.5 text-right text-slate-500">{money(s.meal_rate, { rate: true })}</td>
-                  <td className="px-3 py-2.5 text-right">{money(r.paid)}</td>
-                  <td className="px-3 py-2.5 text-right font-medium">{money(r.total_cost)}</td>
+                  <td className="px-3 py-2.5 text-right text-slate-500"><Money value={s.meal_rate} rate /></td>
+                  <td className="px-3 py-2.5 text-right font-medium"><Money value={r.total_cost} /></td>
+                  <td className="px-3 py-2.5 text-right"><Money value={r.paid} /></td>
                   <td className="px-4 py-2.5 text-right">
                     <BalancePill balance={r.balance} />
                   </td>
@@ -77,8 +78,8 @@ export const MemberReport = forwardRef<
                   <td className="px-4 py-2.5">{t("hisabReport.total")}</td>
                   <td className="px-3 py-2.5 text-right">{num(total("meals"), 1)}</td>
                   <td className="px-3 py-2.5" />
-                  <td className="px-3 py-2.5 text-right">{money(total("paid"))}</td>
-                  <td className="px-3 py-2.5 text-right">{money(total("total_cost"))}</td>
+                  <td className="px-3 py-2.5 text-right"><Money value={total("total_cost")} /></td>
+                  <td className="px-3 py-2.5 text-right"><Money value={total("paid")} /></td>
                   <td className="px-4 py-2.5" />
                 </tr>
               </tfoot>
@@ -110,36 +111,54 @@ const initials = (name: string) =>
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("")
 
-const KIND_STYLE: Record<Kind, { strip: string; avatar: string; ring: string }> = {
-  receive: { strip: "bg-emerald-600 text-white", avatar: "bg-emerald-600", ring: "ring-emerald-200" },
-  pay: { strip: "bg-rose-600 text-white", avatar: "bg-rose-600", ring: "ring-rose-200" },
-  settled: { strip: "bg-slate-100 text-slate-600", avatar: "bg-slate-400", ring: "ring-slate-200" },
+const KIND_STYLE: Record<Kind, { strip: string; avatar: string; ring: string; head: string; name: string }> = {
+  receive: {
+    strip: "bg-emerald-600 text-white",
+    avatar: "bg-emerald-600",
+    ring: "ring-emerald-200",
+    head: "border-emerald-200 bg-linear-to-r from-emerald-100 via-emerald-50 to-emerald-50/40",
+    name: "text-emerald-950",
+  },
+  pay: {
+    strip: "bg-rose-600 text-white",
+    avatar: "bg-rose-600",
+    ring: "ring-rose-200",
+    head: "border-rose-200 bg-linear-to-r from-rose-100 via-rose-50 to-rose-50/40",
+    name: "text-rose-950",
+  },
+  settled: {
+    strip: "bg-slate-100 text-slate-600",
+    avatar: "bg-slate-400",
+    ring: "ring-slate-200",
+    head: "border-slate-200 bg-linear-to-r from-slate-100 to-slate-50",
+    name: "text-slate-900",
+  },
 }
 
 function MemberCard({ row, mealRate }: { row: SettlementRow; mealRate: number }) {
-  const { localName, t, money, num } = useI18n()
+  const { localName, t, num } = useI18n()
   const kind = kindOf(row.balance)
   const c = KIND_STYLE[kind]
   return (
     <div className={cn("overflow-hidden rounded-2xl bg-white ring-1", c.ring)}>
-      <div className="flex items-center gap-3 px-4 pt-4">
-        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white", c.avatar)}>
+      <div className={cn("flex items-center gap-3 border-b px-4 py-3", c.head)}>
+        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow-sm ring-2 ring-white", c.avatar)}>
           {initials(localName(row))}
         </span>
-        <p className="min-w-0 flex-1 truncate font-semibold">{localName(row)}</p>
+        <p className={cn("min-w-0 flex-1 truncate font-semibold", c.name)}>{localName(row)}</p>
       </div>
 
       <div className="grid grid-cols-3 gap-2 px-4 pt-3">
         <MiniStat icon={UtensilsCrossed} label={t("accounts.totalMeals")} value={num(row.meals, 1)} />
-        <MiniStat icon={Calculator} label={t("accounts.mealRate")} value={money(mealRate, { rate: true })} />
-        <MiniStat icon={ShoppingBasket} label={t("accounts.bazar")} value={money(row.paid)} />
+        <MiniStat icon={Calculator} label={t("accounts.mealRate")} value={<Money value={mealRate} rate />} />
+        <MiniStat icon={ShoppingBasket} label={t("accounts.bazar")} value={<Money value={row.paid} />} />
       </div>
 
       {/* Calculation: Total Bazar − Expense = Balance */}
       <div className="tabular mx-4 mt-3 grid gap-1.5 rounded-xl bg-slate-50 px-3 py-2.5 text-sm ring-1 ring-slate-100">
         <div className="flex items-center justify-between gap-2">
           <span className="text-slate-500">{t("accounts.totalBazar")}</span>
-          <span className="font-semibold text-sky-700">{money(row.paid)}</span>
+          <span className="font-semibold text-sky-700"><Money value={row.paid} /></span>
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="text-slate-500">
@@ -147,11 +166,11 @@ function MemberCard({ row, mealRate }: { row: SettlementRow; mealRate: number })
             {t("accounts.expense")}
             {row.other_share <= 0.005 && (
               <span className="ml-1 text-[0.65rem] text-slate-400">
-                ({num(row.meals, 1)} × {money(mealRate, { rate: true })})
+                ({num(row.meals, 1)} × <Money value={mealRate} rate />)
               </span>
             )}
           </span>
-          <span className="font-semibold text-rose-600">{money(row.total_cost)}</span>
+          <span className="font-semibold text-rose-600"><Money value={row.total_cost} /></span>
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-dashed border-slate-300 pt-1.5">
           <span className="font-medium text-slate-700">
@@ -165,7 +184,7 @@ function MemberCard({ row, mealRate }: { row: SettlementRow; mealRate: number })
             )}
           >
             {kind === "receive" ? "+" : kind === "pay" ? "−" : ""}
-            {money(Math.abs(row.balance))}
+            <Money value={Math.abs(row.balance)} />
           </span>
         </div>
       </div>
@@ -175,13 +194,13 @@ function MemberCard({ row, mealRate }: { row: SettlementRow; mealRate: number })
           {kind === "receive" ? <ArrowDownLeft className="size-4" /> : kind === "pay" ? <ArrowUpRight className="size-4" /> : <CheckCircle2 className="size-4" />}
           {t(kind === "receive" ? "hisabReport.willReceive" : kind === "pay" ? "hisabReport.willPay" : "hisabReport.settled")}
         </span>
-        <span className="text-xl font-bold">{money(Math.abs(row.balance))}</span>
+        <span className="text-xl font-bold"><Money value={Math.abs(row.balance)} /></span>
       </div>
     </div>
   )
 }
 
-function MiniStat({ icon: Icon, label, value }: { icon: typeof Calculator; label: string; value: string }) {
+function MiniStat({ icon: Icon, label, value }: { icon: typeof Calculator; label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0 rounded-xl bg-slate-50 px-2.5 py-2 ring-1 ring-slate-100">
       <p className="flex items-center gap-1 text-[0.62rem] font-medium text-slate-500">
@@ -193,7 +212,7 @@ function MiniStat({ icon: Icon, label, value }: { icon: typeof Calculator; label
   )
 }
 
-function HeaderStat({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
+function HeaderStat({ label, value, highlight }: { label: string; value: React.ReactNode; highlight?: boolean }) {
   return (
     <div className={cn("min-w-0 rounded-xl px-3 py-2.5", highlight ? "bg-white text-violet-800" : "bg-white/15")}>
       <p className={cn("truncate text-[0.65rem] font-medium", highlight ? "text-violet-500" : "text-violet-100")}>{label}</p>
@@ -203,7 +222,7 @@ function HeaderStat({ label, value, highlight }: { label: string; value: string;
 }
 
 function BalancePill({ balance }: { balance: number }) {
-  const { t, money } = useI18n()
+  const { t } = useI18n()
   const kind = kindOf(balance)
   if (kind === "settled")
     return <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">{t("hisabReport.settled")}</span>
@@ -216,7 +235,7 @@ function BalancePill({ balance }: { balance: number }) {
       )}
     >
       {receive ? <ArrowDownLeft className="size-3" /> : <ArrowUpRight className="size-3" />}
-      {money(Math.abs(balance))} · {t(receive ? "hisabReport.willReceive" : "hisabReport.willPay")}
+      <Money value={Math.abs(balance)} /> · {t(receive ? "hisabReport.willReceive" : "hisabReport.willPay")}
     </span>
   )
 }

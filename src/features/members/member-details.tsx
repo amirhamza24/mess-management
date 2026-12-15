@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { useQueries } from "@tanstack/react-query"
 import { ArrowLeft, CalendarDays, History, Mail, Pencil, Phone, ShieldOff } from "lucide-react"
 import Link from "next/link"
@@ -26,7 +27,7 @@ import { useMembers } from "./queries"
 const HISTORY_MONTHS = 12
 
 export function MemberDetails({ id }: { id: string }) {
-  const { localName, t, money, num, date, monthName } = useI18n()
+  const { localName, t, num, date, monthName } = useI18n()
   const { isManager, memberId, cycles, cyclesLoading } = useMess()
   const membersQuery = useMembers()
   const [editOpen, setEditOpen] = useState(false)
@@ -142,10 +143,10 @@ export function MemberDetails({ id }: { id: string }) {
                       )}
                     </TableCell>
                     <TableCell className="tabular text-right">{num(row!.meals, 1)}</TableCell>
-                    <TableCell className="tabular text-right">{money(row!.meal_cost)}</TableCell>
-                    <TableCell className="tabular text-right">{money(row!.other_share)}</TableCell>
-                    <TableCell className="tabular text-right font-medium">{money(row!.total_cost)}</TableCell>
-                    <TableCell className="tabular text-right">{money(row!.paid)}</TableCell>
+                    <TableCell className="tabular text-right"><Money value={row!.meal_cost} /></TableCell>
+                    <TableCell className="tabular text-right"><Money value={row!.other_share} /></TableCell>
+                    <TableCell className="tabular text-right font-medium"><Money value={row!.total_cost} /></TableCell>
+                    <TableCell className="tabular text-right"><Money value={row!.paid} /></TableCell>
                     <TableCell className="pr-4 text-right"><BalanceAmount balance={row!.balance} /></TableCell>
                   </TableRow>
                 ))}
@@ -155,8 +156,8 @@ export function MemberDetails({ id }: { id: string }) {
                   <TableCell className="pl-4 font-semibold">{t("accounts.totals")}</TableCell>
                   <TableCell className="tabular text-right font-semibold">{num(totals.meals, 1)}</TableCell>
                   <TableCell colSpan={2} />
-                  <TableCell className="tabular text-right font-semibold">{money(totals.total)}</TableCell>
-                  <TableCell className="tabular text-right font-semibold">{money(totals.paid)}</TableCell>
+                  <TableCell className="tabular text-right font-semibold"><Money value={totals.total} /></TableCell>
+                  <TableCell className="tabular text-right font-semibold"><Money value={totals.paid} /></TableCell>
                   <TableCell className="pr-4 text-right"><BalanceAmount balance={totals.total - totals.paid} /></TableCell>
                 </TableRow>
               </TableFooter>

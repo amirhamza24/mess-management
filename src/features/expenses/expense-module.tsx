@@ -1,6 +1,7 @@
 "use client"
 
-import { Calculator, Hash, Info, MoreHorizontal, Pencil, Plus, Trash2, Users, Wallet } from "lucide-react"
+import { Money } from "@/components/common/animated-number"
+import { Calculator, Hash, Info, LayoutGrid, MoreHorizontal, Pencil, Plus, ShoppingBasket, Trash2, Users, Wallet } from "lucide-react"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
@@ -9,7 +10,7 @@ import { ErrorState } from "@/components/common/error-state"
 import { FadeIn, Stagger, StaggerItem } from "@/components/common/motion"
 import { PageHeader } from "@/components/common/page-header"
 import { SimpleSelect } from "@/components/common/simple-select"
-import { StatCard, StatGridSkeleton } from "@/components/common/stat-card"
+import { ColorDecor, ColorIcon, colorCardClass, StatCard, StatGridSkeleton } from "@/components/common/stat-card"
 import { CardListSkeleton } from "@/components/common/skeletons"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -58,6 +59,18 @@ export function ExpenseModule({ kind }: { kind: ExpenseKind }) {
     </FadeIn>
   )
 }
+
+/** Rotating soft tones for member tiles and category bars (literal classes for Tailwind). */
+const TONES = [
+  { tile: "border-violet-100 bg-violet-50/80 dark:border-violet-500/20 dark:bg-violet-500/10", dot: "bg-violet-500", bar: "from-violet-400 to-violet-600" },
+  { tile: "border-sky-100 bg-sky-50/80 dark:border-sky-500/20 dark:bg-sky-500/10", dot: "bg-sky-500", bar: "from-sky-400 to-sky-600" },
+  { tile: "border-emerald-100 bg-emerald-50/80 dark:border-emerald-500/20 dark:bg-emerald-500/10", dot: "bg-emerald-500", bar: "from-emerald-400 to-emerald-600" },
+  { tile: "border-amber-100 bg-amber-50/80 dark:border-amber-500/20 dark:bg-amber-500/10", dot: "bg-amber-500", bar: "from-amber-400 to-orange-500" },
+  { tile: "border-rose-100 bg-rose-50/80 dark:border-rose-500/20 dark:bg-rose-500/10", dot: "bg-rose-500", bar: "from-rose-400 to-rose-600" },
+  { tile: "border-indigo-100 bg-indigo-50/80 dark:border-indigo-500/20 dark:bg-indigo-500/10", dot: "bg-indigo-500", bar: "from-indigo-400 to-indigo-600" },
+  { tile: "border-teal-100 bg-teal-50/80 dark:border-teal-500/20 dark:bg-teal-500/10", dot: "bg-teal-500", bar: "from-teal-400 to-teal-600" },
+  { tile: "border-fuchsia-100 bg-fuchsia-50/80 dark:border-fuchsia-500/20 dark:bg-fuchsia-500/10", dot: "bg-fuchsia-500", bar: "from-fuchsia-400 to-fuchsia-600" },
+]
 
 function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycle }) {
   const { t, money, num, date: fmtDate, weekday } = useI18n()
@@ -168,16 +181,16 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
       ) : (
         <Stagger className="grid grid-cols-2 gap-3 lg:grid-cols-3">
           <StaggerItem className="col-span-2 lg:col-span-1">
-            <StatCard icon={Wallet} tone="primary" label={t(cfg.totalLabel)} value={total} format={(n) => money(n)} />
+            <StatCard icon={Wallet} color="emerald" label={t(cfg.totalLabel)} value={total} format={(n) => money(n)} />
           </StaggerItem>
           <StaggerItem>
-            <StatCard icon={Hash} label={t("bazar.entries")} value={rows.length} format={(n) => num(Math.round(n))} />
+            <StatCard icon={Hash} color="indigo" label={t("bazar.entries")} value={rows.length} format={(n) => num(Math.round(n))} />
           </StaggerItem>
           <StaggerItem>
             {kind === "food" ? (
               <StatCard
                 icon={Calculator}
-                tone="success"
+                color="violet"
                 label={t("bazar.mealRate")}
                 value={s?.meal_rate ?? 0}
                 format={(n) => money(n, { rate: true })}
@@ -185,7 +198,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
             ) : (
               <StatCard
                 icon={Users}
-                tone="warning"
+                color="amber"
                 label={t("expenses.perMember")}
                 value={s?.other_share ?? 0}
                 format={(n) => money(n)}
@@ -196,17 +209,27 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
       )}
 
       {byBuyer.length > 0 && (
-        <Card className="gap-3 p-4 shadow-xs">
-          <h2 className="text-sm font-semibold">{t("bazar.byMember")}</h2>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {byBuyer.map((b) => (
+        <Card className={cn(colorCardClass("fuchsia", "to-40%"), "gap-3 p-4 shadow-xs")}>
+          <ColorDecor color="fuchsia" />
+          <div className="relative flex items-center gap-3">
+            <ColorIcon color="fuchsia" icon={ShoppingBasket} />
+            <h2 className="text-sm font-semibold">{t("bazar.byMember")}</h2>
+          </div>
+          <div className="relative grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {byBuyer.map((b, i) => (
               <div
                 key={b.id || "fund"}
-                className="flex items-center justify-between gap-3 rounded-lg border bg-muted/30 px-3 py-2 text-sm"
+                className={cn(
+                  "flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm transition-shadow hover:shadow-sm",
+                  b.amount > 0 ? TONES[i % TONES.length].tile : "border-border bg-card/70"
+                )}
               >
-                <span className={cn("truncate", !b.id && "text-muted-foreground")}>{b.name}</span>
+                <span className={cn("flex min-w-0 items-center gap-2", !b.id && "text-muted-foreground")}>
+                  <span className={cn("size-2 shrink-0 rounded-full", b.amount > 0 ? TONES[i % TONES.length].dot : "bg-muted-foreground/40")} />
+                  <span className="truncate">{b.name}</span>
+                </span>
                 <span className={cn("tabular shrink-0 font-semibold", b.amount === 0 && "text-muted-foreground")}>
-                  {money(b.amount)}
+                  <Money value={b.amount} />
                 </span>
               </div>
             ))}
@@ -293,7 +316,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                         <TableCell className="max-w-48 truncate text-muted-foreground">{r.description || "—"}</TableCell>
                         <TableCell className="text-muted-foreground">{r.paid_by ? nameOf(r.paid_by) : kind === "food" ? t("bazar.messFund") : "—"}</TableCell>
                         <TableCell className="max-w-40 truncate text-muted-foreground">{r.note || "—"}</TableCell>
-                        <TableCell className="tabular text-right font-semibold">{money(r.amount)}</TableCell>
+                        <TableCell className="tabular text-right font-semibold"><Money value={r.amount} /></TableCell>
                         {canEdit && <TableCell className="pr-4 text-right">{rowMenu(r)}</TableCell>}
                       </TableRow>
                     ))
@@ -302,7 +325,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                 <TableFooter>
                   <TableRow>
                     <TableCell className="pl-4 font-semibold" colSpan={5}>{t("common.total")}</TableCell>
-                    <TableCell className="tabular text-right font-semibold">{money(filteredTotal)}</TableCell>
+                    <TableCell className="tabular text-right font-semibold"><Money value={filteredTotal} /></TableCell>
                     {canEdit && <TableCell className="pr-4" />}
                   </TableRow>
                 </TableFooter>
@@ -318,7 +341,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                       {fmtDate(g.date, "long")} <span className="text-muted-foreground">· {weekday(g.date)}</span>
                     </span>
                     <span className="tabular font-semibold">
-                      {t("bazar.dailyTotal")}: {money(g.total)}
+                      {t("bazar.dailyTotal")}: <Money value={g.total} />
                     </span>
                   </header>
                   <ul className="divide-y">
@@ -337,7 +360,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                             {r.note ? `${r.paid_by ? " · " : ""}${r.note}` : ""}
                           </p>
                         </div>
-                        <span className="tabular text-sm font-semibold">{money(r.amount)}</span>
+                        <span className="tabular text-sm font-semibold"><Money value={r.amount} /></span>
                         {rowMenu(r)}
                       </li>
                     ))}
@@ -349,22 +372,24 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
           )}
         </Card>
 
-        <Card className="h-fit gap-3 shadow-xs">
-          <CardHeader>
+        <Card className={cn(colorCardClass("amber", "to-40%"), "h-fit gap-3 shadow-xs")}>
+          <ColorDecor color="amber" />
+          <CardHeader className="relative flex flex-row items-center gap-3">
+            <ColorIcon color="amber" icon={LayoutGrid} />
             <CardTitle className="text-sm">{t("bazar.byCategory")}</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-1 gap-3">
+          <CardContent className="relative grid grid-cols-1 gap-3">
             {byCategory.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t("empty.noData")}</p>
             ) : (
-              byCategory.map(([c, amount]) => (
+              byCategory.map(([c, amount], i) => (
                 <div key={c} className="grid gap-1.5">
                   <div className="flex items-center justify-between text-sm">
                     <span>{catLabel(c)}</span>
-                    <span className="tabular font-medium">{money(amount)}</span>
+                    <span className="tabular font-medium"><Money value={amount} /></span>
                   </div>
-                  <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full bg-primary/80" style={{ width: `${total ? (amount / total) * 100 : 0}%` }} />
+                  <div className="h-2 overflow-hidden rounded-full bg-muted/80">
+                    <div className={cn("h-full rounded-full bg-linear-to-r transition-[width] duration-700", TONES[i % TONES.length].bar)} style={{ width: `${total ? (amount / total) * 100 : 0}%` }} />
                   </div>
                 </div>
               ))
@@ -372,7 +397,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
             {byCategory.length > 0 && (
               <div className="mt-1 flex items-center justify-between border-t pt-3 text-sm font-semibold">
                 <span>{t("common.total")}</span>
-                <span className="tabular">{money(total)}</span>
+                <span className="tabular"><Money value={total} /></span>
               </div>
             )}
           </CardContent>

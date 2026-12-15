@@ -1,10 +1,10 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { ChevronRight, Crown, Home, LogOut, Mail, Menu, Settings, UserCircle2, UserRound } from "lucide-react"
+import { ChevronRight, Crown, Home, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, Settings, UserCircle2, UserRound } from "lucide-react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { useState } from "react"
+import { useState, useSyncExternalStore } from "react"
 import { Logo } from "@/components/brand/logo"
 import { MemberAvatar } from "@/components/common/member-avatar"
 import { Badge } from "@/components/ui/badge"
@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { useMess } from "@/features/mess/mess-provider"
 import { useSignOut } from "@/features/auth/use-sign-out"
@@ -41,39 +42,111 @@ function usePendingCount() {
   return data ?? 0
 }
 
+/**
+ * Desktop sidebar collapsed (icon rail) or open, remembered in localStorage.
+ * useSyncExternalStore: the server renders it open, the client then applies the saved value.
+ */
+const SIDEBAR_KEY = "messhisab.sidebar-collapsed"
+const sidebarListeners = new Set<() => void>()
+function subscribeSidebar(cb: () => void) {
+  sidebarListeners.add(cb)
+  window.addEventListener("storage", cb)
+  return () => {
+    sidebarListeners.delete(cb)
+    window.removeEventListener("storage", cb)
+  }
+}
+function useSidebarCollapsed() {
+  const collapsed = useSyncExternalStore(
+    subscribeSidebar,
+    () => localStorage.getItem(SIDEBAR_KEY) === "1",
+    () => false
+  )
+  const setCollapsed = (v: boolean) => {
+    localStorage.setItem(SIDEBAR_KEY, v ? "1" : "0")
+    sidebarListeners.forEach((l) => l())
+  }
+  return [collapsed, setCollapsed] as const
+}
+
+/** Fades/clips a label when the rail is collapsed (width is animated by the aside). */
+const fade = (collapsed?: boolean) => cn("transition-opacity duration-200", collapsed ? "opacity-0" : "opacity-100 delay-100")
+
+/** Smoothly folds a block's height away (grid-rows 1fr → 0fr) when collapsed. */
+function Fold({ collapsed, children }: { collapsed?: boolean; children: React.ReactNode }) {
+  return (
+    <div
+      aria-hidden={collapsed || undefined}
+      inert={collapsed || undefined}
+      className={cn(
+        "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+        collapsed ? "grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100"
+      )}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  )
+}
+
+/** Item width: full when open, a 40px square under the icon when the rail is collapsed. */
+const railItem = (collapsed?: boolean) =>
+  cn("transition-[width,background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]", collapsed ? "w-10" : "w-full")
+
+/** Brand tooltip to the right of a rail item; only active while the sidebar is collapsed. */
+function RailTip({ label, collapsed, children }: { label: string; collapsed?: boolean; children: React.ReactElement }) {
+  return (
+    <Tooltip disabled={!collapsed}>
+      <TooltipTrigger render={children} />
+      <TooltipContent
+        side="right"
+        sideOffset={14}
+        className="rounded-lg bg-linear-to-r from-violet-600 to-indigo-600 px-3 py-1.5 text-[0.8rem] font-medium text-white shadow-lg shadow-violet-500/30"
+        arrowClassName="bg-violet-600 fill-violet-600"
+      >
+        {label}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 function useNavItems() {
   const { isManager } = useMess()
   return MAIN_NAV.filter((item) => !item.managerOnly || isManager)
 }
 
-function NavLink({ item, onNavigate, badge }: { item: NavItem; onNavigate?: () => void; badge?: number }) {
+function NavLink({ item, onNavigate, badge, collapsed }: { item: NavItem; onNavigate?: () => void; badge?: number; collapsed?: boolean }) {
   const pathname = usePathname()
   const { t } = useI18n()
   const active = isActive(pathname, item.href)
   return (
+    <RailTip label={t(item.label)} collapsed={collapsed}>
     <Link
       href={item.href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
+      aria-label={collapsed ? t(item.label) : undefined}
       className={cn(
-        "group relative flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+        "group relative flex items-center gap-3 overflow-hidden rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap",
+        railItem(collapsed),
         active
           ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm shadow-primary/25"
           : "text-sidebar-foreground hover:bg-muted hover:text-foreground"
       )}
     >
       <item.icon className={cn("size-4 shrink-0", active ? "text-sidebar-primary-foreground" : "text-muted-foreground group-hover:text-foreground")} />
-      <span className="truncate">{t(item.label)}</span>
+      <span className={cn("truncate", fade(collapsed))}>{t(item.label)}</span>
+      {!!badge && collapsed && <span aria-hidden className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-sidebar" />}
       {!!badge && (
-        <span className={cn("ml-auto min-w-5 rounded-full px-1.5 py-0.5 text-center text-[0.65rem] leading-none font-semibold", active ? "bg-white text-primary" : "bg-primary text-primary-foreground")}>
+        <span className={cn(fade(collapsed), "ml-auto min-w-5 rounded-full px-1.5 py-0.5 text-center text-[0.65rem] leading-none font-semibold", active ? "bg-white text-primary" : "bg-primary text-primary-foreground")}>
           {badge}
         </span>
       )}
     </Link>
+    </RailTip>
   )
 }
 
-function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarContent({ onNavigate, collapsed }: { onNavigate?: () => void; collapsed?: boolean }) {
   const { t } = useI18n()
   const { mess, isManager } = useMess()
   const items = useNavItems()
@@ -82,48 +155,58 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="px-4 pt-5 pb-4">
-        <Logo tagline={mess.name} />
+      <div className="overflow-hidden px-3.5 pt-5 pb-4 whitespace-nowrap">
+        <Logo tagline={mess.name} className={cn("[&>span:last-child]:transition-opacity [&>span:last-child]:duration-200", collapsed && "[&>span:last-child]:opacity-0")} />
       </div>
 
-      <nav className="scrollbar-thin flex-1 space-y-0.5 overflow-y-auto px-3" aria-label={t("nav.menu")}>
+      <nav className="scrollbar-thin flex-1 space-y-0.5 overflow-x-hidden overflow-y-auto px-3" aria-label={t("nav.menu")}>
         {items.map((item) => (
-          <NavLink key={item.href} item={item} onNavigate={onNavigate} badge={item.href === "/users" ? pending : undefined} />
+          <NavLink key={item.href} item={item} onNavigate={onNavigate} collapsed={collapsed} badge={item.href === "/users" ? pending : undefined} />
         ))}
 
         <div className="my-3 h-px bg-sidebar-border" />
 
-        <NavLink item={SECONDARY_NAV[0]} onNavigate={onNavigate} />
-        <div className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-sidebar-foreground">
-          <span>{t("nav.theme")}</span>
-          <ThemeToggle className="size-7" />
-        </div>
-        <div className="flex items-center justify-between gap-2 px-3 py-1.5 text-sm text-sidebar-foreground">
-          <span>{t("nav.language")}</span>
-          <LanguageSwitch />
-        </div>
+        <NavLink item={SECONDARY_NAV[0]} onNavigate={onNavigate} collapsed={collapsed} />
+        <Fold collapsed={collapsed}>
+          <div className="flex items-center justify-between gap-2 px-3 py-2 text-sm text-sidebar-foreground">
+            <span>{t("nav.theme")}</span>
+            <ThemeToggle className="size-7" />
+          </div>
+          <div className="flex items-center justify-between gap-2 px-3 py-1.5 text-sm text-sidebar-foreground">
+            <span>{t("nav.language")}</span>
+            <LanguageSwitch />
+          </div>
+        </Fold>
 
         <div className="my-3 h-px bg-sidebar-border" />
 
-        <NavLink item={SECONDARY_NAV[1]} onNavigate={onNavigate} />
-        <button
-          type="button"
-          onClick={logout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-sidebar-foreground transition-colors hover:bg-danger-soft hover:text-destructive"
-        >
-          <LogOut className="size-4 text-muted-foreground" />
-          {t("nav.logout")}
-        </button>
+        <NavLink item={SECONDARY_NAV[1]} onNavigate={onNavigate} collapsed={collapsed} />
+        <RailTip label={t("nav.logout")} collapsed={collapsed}>
+          <button
+            type="button"
+            onClick={logout}
+            aria-label={collapsed ? t("nav.logout") : undefined}
+            className={cn(
+              "flex items-center gap-3 overflow-hidden rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap text-sidebar-foreground hover:bg-danger-soft hover:text-destructive",
+              railItem(collapsed)
+            )}
+          >
+            <LogOut className="size-4 shrink-0 text-muted-foreground" />
+            <span className={fade(collapsed)}>{t("nav.logout")}</span>
+          </button>
+        </RailTip>
       </nav>
 
-      <div className="border-t border-sidebar-border p-3">
-        <div className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs text-muted-foreground">
-          <Badge variant="secondary" className={cn(isManager && "bg-accent text-accent-foreground")}>
-            {t(isManager ? "roles.manager" : "roles.member")}
-          </Badge>
-          <span className="truncate">{t("app.tagline")}</span>
+      <Fold collapsed={collapsed}>
+        <div className="border-t border-sidebar-border p-3">
+          <div className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-xs whitespace-nowrap text-muted-foreground">
+            <Badge variant="secondary" className={cn(isManager && "bg-accent text-accent-foreground")}>
+              {t(isManager ? "roles.manager" : "roles.member")}
+            </Badge>
+            <span className="truncate">{t("app.tagline")}</span>
+          </div>
         </div>
-      </div>
+      </Fold>
     </div>
   )
 }
@@ -309,24 +392,44 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { t } = useI18n()
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [collapsed, setCollapsed] = useSidebarCollapsed()
+  // Animate width only after a click, so a saved "collapsed" state doesn't animate on page load.
+  const [animate, setAnimate] = useState(false)
+  const toggleSidebar = () => {
+    setAnimate(true)
+    setCollapsed(!collapsed)
+  }
   const current = findNavItem(pathname)
+  const ease = animate && "duration-300 ease-[cubic-bezier(0.4,0,0.2,1)]"
 
   return (
     <div className="min-h-dvh bg-background">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-border bg-sidebar lg:block">
-        <SidebarContent />
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-30 hidden overflow-hidden border-r border-sidebar-border bg-sidebar transition-[width] lg:block",
+          collapsed ? "w-16" : "w-64",
+          ease
+        )}
+      >
+        <div className="h-full w-64">
+          <SidebarContent collapsed={collapsed} />
+        </div>
       </aside>
 
       {/* Mobile drawer */}
       <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
-        <SheetContent side="left" className="w-72 bg-sidebar p-0" showCloseButton={false}>
+        <SheetContent
+          side="left"
+          showCloseButton={false}
+          className="w-72 bg-sidebar p-0 duration-300! ease-[cubic-bezier(0.32,0.72,0,1)]! data-ending-style:-translate-x-full! data-ending-style:opacity-100! data-starting-style:-translate-x-full! data-starting-style:opacity-100!"
+        >
           <SheetTitle className="sr-only">{t("nav.menu")}</SheetTitle>
           <SidebarContent onNavigate={() => setDrawerOpen(false)} />
         </SheetContent>
       </Sheet>
 
-      <div className="lg:pl-64">
+      <div className={cn("transition-[padding]", collapsed ? "lg:pl-16" : "lg:pl-64", ease)}>
         <header className="sticky top-0 z-20 border-b bg-background/90 backdrop-blur supports-backdrop-filter:bg-background/75">
           <div className="flex h-14 items-center gap-2 px-4 sm:px-6">
             <Button
@@ -337,6 +440,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label={t("nav.menu")}
             >
               <Menu />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="-ml-2 hidden lg:inline-flex"
+              onClick={toggleSidebar}
+              aria-label={t(collapsed ? "nav.expand" : "nav.collapse")}
+              title={t(collapsed ? "nav.expand" : "nav.collapse")}
+              aria-expanded={!collapsed}
+            >
+              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
             </Button>
             <h2 className="min-w-0 truncate text-sm font-semibold sm:text-base">
               {current ? t(current.label) : ""}

@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { ChevronLeft, ChevronRight, Hash, MoreHorizontal, Pencil, Plus, Trash2, Wallet } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -216,7 +217,7 @@ function PaymentsContent({ cycle }: { cycle: MonthlyCycle }) {
                       <TableCell>{t(`paymentMethods.${p.payment_method}`)}</TableCell>
                       <TableCell>{purposeBadge(p)}</TableCell>
                       <TableCell className="max-w-48 truncate text-muted-foreground">{p.note ?? "—"}</TableCell>
-                      <TableCell className="tabular text-right font-semibold text-success">{money(p.amount)}</TableCell>
+                      <TableCell className="tabular text-right font-semibold text-success"><Money value={p.amount} /></TableCell>
                       {canEdit && <TableCell className="pr-4 text-right">{actions(p)}</TableCell>}
                     </TableRow>
                   ))}
@@ -234,7 +235,7 @@ function PaymentsContent({ cycle }: { cycle: MonthlyCycle }) {
                     </p>
                     <div className="mt-1">{purposeBadge(p)}</div>
                   </div>
-                  <span className="tabular text-sm font-semibold text-success">{money(p.amount)}</span>
+                  <span className="tabular text-sm font-semibold text-success"><Money value={p.amount} /></span>
                   {actions(p)}
                 </li>
               ))}

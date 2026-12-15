@@ -27,6 +27,8 @@ export const bn: Dictionary = {
     language: "ভাষা",
     more: "আরও",
     menu: "মেনু",
+    collapse: "সাইডবার ছোট করুন",
+    expand: "সাইডবার বড় করুন",
     logoutConfirmTitle: "লগআউট করবেন?",
     logoutConfirm: "আপনি কি নিশ্চিত যে MessHisab থেকে লগআউট করতে চান?",
     loggingOut: "লগআউট হচ্ছে...",

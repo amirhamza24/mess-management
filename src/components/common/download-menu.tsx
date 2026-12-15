@@ -1,5 +1,6 @@
 "use client"
 
+import { StaticNumbers } from "@/components/common/animated-number"
 import { toJpeg, toPng } from "html-to-image"
 import { ChevronDown, Download, FileImage, FileText, Loader2 } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
@@ -105,7 +106,7 @@ export function DownloadMenu({
 
       {busy && (
         <div aria-hidden className="pointer-events-none fixed top-0 -left-[20000px]">
-          {sheet(ref)}
+          <StaticNumbers>{sheet(ref)}</StaticNumbers>
         </div>
       )}
     </>

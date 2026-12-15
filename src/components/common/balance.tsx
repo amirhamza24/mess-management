@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { ArrowDownRight, ArrowUpRight, Check } from "lucide-react"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { cn } from "@/lib/utils"
@@ -29,7 +30,7 @@ export function BalanceBadge({ balance, className }: { balance: number; classNam
 
 /** Amount shown as "৳120 Due" / "৳40 Advance" with colour. */
 export function BalanceAmount({ balance, className, showLabel = true }: { balance: number; className?: string; showLabel?: boolean }) {
-  const { t, money } = useI18n()
+  const { t } = useI18n()
   const kind = balanceKind(balance)
   return (
     <span
@@ -42,7 +43,7 @@ export function BalanceAmount({ balance, className, showLabel = true }: { balanc
       )}
     >
       {kind === "advance" ? "+" : ""}
-      {money(Math.abs(balance))}
+      <Money value={Math.abs(balance)} />
       {showLabel && kind !== "settled" && (
         <span className="ml-1 text-xs font-medium">{t(`accounts.${kind}`)}</span>
       )}

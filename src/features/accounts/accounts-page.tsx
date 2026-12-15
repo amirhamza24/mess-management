@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { Calculator, ImageDown, Scale, UtensilsCrossed } from "lucide-react"
 import { useState } from "react"
 import { ErrorState } from "@/components/common/error-state"
@@ -96,7 +97,7 @@ function Figure({ label, value, primary }: { label: string; value: React.ReactNo
 }
 
 function AccountsBody({ summary: s, cycle }: { summary: CycleSummary; cycle: MonthlyCycle }) {
-  const { t, money, num } = useI18n()
+  const { t, num } = useI18n()
   const { memberId, mess } = useMess()
   const [selected, setSelected] = useState<SettlementRow | null>(null)
 
@@ -116,9 +117,9 @@ function AccountsBody({ summary: s, cycle }: { summary: CycleSummary; cycle: Mon
             </CardHeader>
             <CardContent className="grid grid-cols-1 gap-3">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <Figure label={t("accounts.totalFood")} value={money(s.food_total)} />
+                <Figure label={t("accounts.totalFood")} value={<Money value={s.food_total} />} />
                 <Figure label={t("accounts.totalMeals")} value={num(s.total_meals, 1)} />
-                <Figure label={t("accounts.mealRate")} value={money(s.meal_rate, { rate: true })} primary />
+                <Figure label={t("accounts.mealRate")} value={<Money value={s.meal_rate} rate />} primary />
               </div>
               <p className="rounded-md bg-muted px-2.5 py-1.5 text-xs text-muted-foreground">{t("accounts.formula")}</p>
             </CardContent>

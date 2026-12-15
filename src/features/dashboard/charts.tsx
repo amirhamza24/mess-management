@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart3 } from "lucide-react"
+import { BarChart3, ChartPie, TrendingUp, UtensilsCrossed, Wallet, type LucideIcon } from "lucide-react"
 import {
   Bar,
   BarChart,
@@ -16,6 +16,8 @@ import {
 } from "recharts"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useI18n } from "@/components/providers/i18n-provider"
+import { STAT_COLORS, type StatColor } from "@/components/common/stat-card"
+import { cn } from "@/lib/utils"
 
 // Categorical slots (validated palette, see globals.css). Colour follows the entity.
 export const SERIES = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"]
@@ -27,23 +29,40 @@ export function ChartCard({
   description,
   children,
   empty,
+  icon: Icon = BarChart3,
+  color = "violet",
 }: {
   title: string
   description?: string
   children: React.ReactNode
   empty?: boolean
+  icon?: LucideIcon
+  /** Soft colour theme, same set as the dashboard stat cards. */
+  color?: StatColor
 }) {
   const { t } = useI18n()
+  const c = STAT_COLORS[color]
   return (
-    <Card className="gap-3 shadow-xs">
-      <CardHeader>
-        <CardTitle className="text-sm">{title}</CardTitle>
-        {description && <CardDescription className="text-xs">{description}</CardDescription>}
+    <Card className={cn("group relative gap-3 overflow-hidden bg-linear-to-br to-card to-45% shadow-xs transition-shadow duration-300 hover:shadow-md", c.card)}>
+      {/* Decorative circles */}
+      <span aria-hidden className={cn("pointer-events-none absolute -top-16 -right-16 size-44 rounded-full transition-transform duration-500 group-hover:scale-110", c.blob)} />
+      <span aria-hidden className={cn("pointer-events-none absolute -top-6 -right-6 size-28 rounded-full border", c.ring)} />
+
+      <CardHeader className="relative flex flex-row items-center gap-3">
+        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br text-white shadow-lg ring-4 ring-white/70 dark:ring-white/10", c.icon)}>
+          <Icon className="size-[1.1rem]" />
+        </span>
+        <div className="grid min-w-0 gap-0.5">
+          <CardTitle className="text-sm">{title}</CardTitle>
+          {description && <CardDescription className="text-xs">{description}</CardDescription>}
+        </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="relative">
         {empty ? (
-          <div className="flex h-56 flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-            <BarChart3 className="size-5" />
+          <div className="flex h-56 flex-col items-center justify-center gap-3 text-sm text-muted-foreground">
+            <span className={cn("flex size-12 items-center justify-center rounded-full", c.blob)}>
+              <BarChart3 className="size-5" />
+            </span>
             {t("dashboard.noChartData")}
           </div>
         ) : (
@@ -96,7 +115,7 @@ export function ExpenseBreakdownChart({ data }: { data: { name: string; value: n
   const total = data.reduce((s, d) => s + d.value, 0)
   const visible = data.filter((d) => d.value > 0)
   return (
-    <ChartCard title={t("dashboard.expenseBreakdown")} description={t("dashboard.expenseBreakdownDesc")} empty={total === 0}>
+    <ChartCard icon={ChartPie} color="violet" title={t("dashboard.expenseBreakdown")} description={t("dashboard.expenseBreakdownDesc")} empty={total === 0}>
       <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="relative h-52">
           <ResponsiveContainer width="100%" height="100%">
@@ -149,7 +168,7 @@ export function ExpenseBreakdownChart({ data }: { data: { name: string; value: n
 export function MealConsumptionChart({ data }: { data: { name: string; meals: number }[] }) {
   const { t, num } = useI18n()
   return (
-    <ChartCard title={t("dashboard.mealConsumption")} description={t("dashboard.mealConsumptionDesc")} empty={!data.some((d) => d.meals > 0)}>
+    <ChartCard icon={UtensilsCrossed} color="orange" title={t("dashboard.mealConsumption")} description={t("dashboard.mealConsumptionDesc")} empty={!data.some((d) => d.meals > 0)}>
       <div className="h-56">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 4, left: -18, bottom: 0 }} barCategoryGap="28%">
@@ -169,7 +188,7 @@ export function MealConsumptionChart({ data }: { data: { name: string; meals: nu
 export function ExpenseTrendChart({ data }: { data: { week: string; food: number; other: number }[] }) {
   const { t, money } = useI18n()
   return (
-    <ChartCard title={t("dashboard.expenseTrend")} description={t("dashboard.expenseTrendDesc")} empty={!data.some((d) => d.food + d.other > 0)}>
+    <ChartCard icon={TrendingUp} color="sky" title={t("dashboard.expenseTrend")} description={t("dashboard.expenseTrendDesc")} empty={!data.some((d) => d.food + d.other > 0)}>
       <div className="h-56">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 8, right: 4, left: -6, bottom: 0 }} barGap={2} barCategoryGap="24%">
@@ -197,7 +216,7 @@ export function PaymentOverviewChart({ paid, due, advance }: { paid: number; due
   ]
   const max = Math.max(...rows.map((r) => r.value), 1)
   return (
-    <ChartCard title={t("dashboard.paymentOverview")} description={t("dashboard.paymentOverviewDesc")} empty={paid + due + advance === 0}>
+    <ChartCard icon={Wallet} color="emerald" title={t("dashboard.paymentOverview")} description={t("dashboard.paymentOverviewDesc")} empty={paid + due + advance === 0}>
       <ul className="grid grid-cols-1 gap-5 py-2">
         {rows.map((r) => (
           <li key={r.key} className="grid gap-1.5">

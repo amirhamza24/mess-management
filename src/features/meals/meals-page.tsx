@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { AnimatePresence, motion } from "framer-motion"
 import { CalendarRange, PlusCircle, UtensilsCrossed } from "lucide-react"
 import { useState } from "react"
@@ -45,7 +46,7 @@ export function MealsPage() {
 }
 
 function MealsContent({ cycle }: { cycle: MonthlyCycle }) {
-  const { t, num, money } = useI18n()
+  const { t, num } = useI18n()
   const { isManager, canEdit, memberId, mess } = useMess()
   const [tab, setTab] = useState<Tab>("overview")
   const [date, setDate] = useState(() => defaultDateForMonth(cycle.year, cycle.month))
@@ -87,7 +88,7 @@ function MealsContent({ cycle }: { cycle: MonthlyCycle }) {
             {t("meals.monthTotal")}: <strong className="text-foreground">{num(summary.data?.total_meals ?? 0, 1)}</strong>
           </span>
           <span>
-            {t("dashboard.mealRate")}: <strong className="text-foreground">{money(summary.data?.meal_rate ?? 0, { rate: true })}</strong>
+            {t("dashboard.mealRate")}: <strong className="text-foreground"><Money value={summary.data?.meal_rate ?? 0} rate /></strong>
           </span>
           {!loading && meals.length > 0 && (
             <MealSheetDownload cycle={cycle} members={members} meals={meals} messName={mess.name} />
@@ -142,6 +143,7 @@ function MealsContent({ cycle }: { cycle: MonthlyCycle }) {
                 date={date}
                 onDateChange={setDate}
                 canEdit={canEdit}
+                onBack={() => setTab("overview")}
               />
             )}
           </motion.div>

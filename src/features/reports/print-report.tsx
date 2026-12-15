@@ -126,8 +126,8 @@ function PrintBody({ cycleId }: { cycleId: string }) {
                 <th className="px-2 py-1.5 text-left">{t("common.member")}</th>
                 <th className="px-2 py-1.5 text-right">{t("accounts.totalMeals")}</th>
                 <th className="px-2 py-1.5 text-right">{t("accounts.mealRate")}</th>
-                <th className="px-2 py-1.5 text-right">{t("accounts.totalBazar")}</th>
                 <th className="px-2 py-1.5 text-right">{t("accounts.expense")}</th>
+                <th className="px-2 py-1.5 text-right">{t("accounts.totalBazar")}</th>
                 <th className="px-2 py-1.5 text-right">{t("accounts.balance")}</th>
               </tr>
             </thead>
@@ -140,8 +140,8 @@ function PrintBody({ cycleId }: { cycleId: string }) {
                     <td className="px-2 py-1.5 font-medium">{localName(r)}</td>
                     <td className="px-2 py-1.5 text-right">{num(r.meals, 1)}</td>
                     <td className="px-2 py-1.5 text-right">{money(s.meal_rate, { rate: true })}</td>
-                    <td className="px-2 py-1.5 text-right">{money(r.paid)}</td>
                     <td className="px-2 py-1.5 text-right font-semibold">{money(r.total_cost)}</td>
+                    <td className="px-2 py-1.5 text-right">{money(r.paid)}</td>
                     <td className={`px-2 py-1.5 text-right font-semibold ${due ? "text-red-700" : adv ? "text-emerald-700" : ""}`}>
                       {adv ? "+" : ""}
                       {money(Math.abs(r.balance))} {due ? t("accounts.due") : adv ? t("accounts.advance") : ""}

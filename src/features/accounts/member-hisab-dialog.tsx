@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { toJpeg, toPng } from "html-to-image"
 import {
   Calculator,
@@ -15,7 +16,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 import { balanceKind } from "@/components/common/balance"
 import { Button } from "@/components/ui/button"
@@ -47,11 +48,20 @@ export function MemberHisabDialog({
   const { t, monthName } = useI18n()
   const cardRef = useRef<HTMLDivElement>(null)
   const [busy, setBusy] = useState<Format | null>(null)
+  // When this card appeared: the amounts count up for ~0.9s, so an early
+  // download waits until they have settled instead of capturing a half-count.
+  const shownAt = useRef(0)
+  useEffect(() => {
+    shownAt.current = Date.now()
+  }, [row])
 
   const download = async (format: Format) => {
     if (!cardRef.current || !row) return
     setBusy(format)
     try {
+      const wait = 1000 - (Date.now() - shownAt.current)
+      if (wait > 0) await new Promise((r) => setTimeout(r, wait))
+      if (!cardRef.current) return
       const options = { pixelRatio: 2.5, backgroundColor: "#ffffff", cacheBust: true }
       const url = format === "png" ? await toPng(cardRef.current, options) : await toJpeg(cardRef.current, { ...options, quality: 0.95 })
       const slug = row.full_name.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "") || "member"
@@ -121,7 +131,7 @@ function Tile({
 }: {
   icon: LucideIcon
   label: string
-  value: string
+  value: React.ReactNode
   tone: keyof typeof TONES
   className?: string
 }) {
@@ -161,7 +171,7 @@ function HisabCard({
   month: string
   mealRate: number
 }) {
-  const { localName, t, money, num, date } = useI18n()
+  const { localName, t, num, date } = useI18n()
   const kind = balanceKind(row.balance)
   const balance = {
     due: {
@@ -209,7 +219,7 @@ function HisabCard({
           <div className="min-w-0 flex-1">
             <p className="truncate text-base font-bold">{localName(row)}</p>
             <p className="text-xs text-slate-500">
-              {num(row.meals, 1)} {t("accounts.meals")} · {t("hisabCard.mealRate")} {money(mealRate, { rate: true })}
+              {num(row.meals, 1)} {t("accounts.meals")} · {t("hisabCard.mealRate")} <Money value={mealRate} rate />
             </p>
           </div>
         </div>
@@ -222,7 +232,7 @@ function HisabCard({
           <div className="relative flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-white/85">{balance.label}</p>
-              <p className="tabular mt-0.5 text-3xl font-extrabold tracking-tight">{money(Math.abs(row.balance))}</p>
+              <p className="tabular mt-0.5 text-3xl font-extrabold tracking-tight"><Money value={Math.abs(row.balance)} /></p>
               <p className="mt-1 text-[0.7rem] text-white/80">{balance.hint}</p>
             </div>
             <span className="flex size-11 items-center justify-center rounded-full bg-white/20">
@@ -235,23 +245,23 @@ function HisabCard({
       {/* Breakdown */}
       <div className="grid grid-cols-2 gap-2.5 px-5 pt-4">
         <Tile icon={UtensilsCrossed} tone="violet" label={t("hisabCard.totalMeals")} value={num(row.meals, 1)} />
-        <Tile icon={Calculator} tone="orange" label={t("hisabCard.mealCost")} value={money(row.meal_cost)} />
-        <Tile icon={Receipt} tone="amber" label={t("hisabCard.otherShare")} value={money(row.other_share)} />
-        <Tile icon={Wallet} tone="indigo" label={t("hisabCard.totalCost")} value={money(row.total_cost)} />
-        <Tile icon={ShoppingBasket} tone="sky" label={t("accounts.bazar")} value={money(row.bazar)} />
-        <Tile icon={CheckCircle2} tone="emerald" label={t("accounts.deposit")} value={money(row.deposit)} />
+        <Tile icon={Calculator} tone="orange" label={t("hisabCard.mealCost")} value={<Money value={row.meal_cost} />} />
+        <Tile icon={Receipt} tone="amber" label={t("hisabCard.otherShare")} value={<Money value={row.other_share} />} />
+        <Tile icon={Wallet} tone="indigo" label={t("hisabCard.totalCost")} value={<Money value={row.total_cost} />} />
+        <Tile icon={ShoppingBasket} tone="sky" label={t("accounts.bazar")} value={<Money value={row.bazar} />} />
+        <Tile icon={CheckCircle2} tone="emerald" label={t("accounts.deposit")} value={<Money value={row.deposit} />} />
       </div>
 
       {/* Formula */}
       <div className="px-5 pt-4">
         <div className="tabular flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 rounded-xl bg-slate-50 px-3 py-2.5 text-center text-xs text-slate-600 ring-1 ring-slate-100">
-          <span className="font-semibold text-slate-800">{money(row.total_cost)}</span>
+          <span className="font-semibold text-slate-800"><Money value={row.total_cost} /></span>
           <span>−</span>
-          <span className="font-semibold text-emerald-700">{money(row.paid)}</span>
+          <span className="font-semibold text-emerald-700"><Money value={row.paid} /></span>
           <span>=</span>
           <span className={cn("font-bold", kind === "due" ? "text-rose-600" : kind === "advance" ? "text-emerald-600" : "text-slate-700")}>
             {kind === "advance" ? "+" : kind === "due" ? "−" : ""}
-            {money(Math.abs(row.balance))}
+            <Money value={Math.abs(row.balance)} />
           </span>
         </div>
       </div>

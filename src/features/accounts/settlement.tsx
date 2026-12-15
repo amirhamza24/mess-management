@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { Calculator, ShoppingBasket, UtensilsCrossed } from "lucide-react"
 import { BalanceAmount, BalanceBadge, balanceKind } from "@/components/common/balance"
 import { MemberAvatar } from "@/components/common/member-avatar"
@@ -24,7 +25,7 @@ export function SettlementTable({
   highlightId?: string
   onSelect?: (row: SettlementRow) => void
 }) {
-  const { localName, t, money, num } = useI18n()
+  const { localName, t, num } = useI18n()
   const sum = (k: "meals" | "paid" | "total_cost") => rows.reduce((s, r) => s + r[k], 0)
   return (
     <Table>
@@ -33,8 +34,8 @@ export function SettlementTable({
           <TableHead className="pl-4">{t("common.member")}</TableHead>
           <TableHead className="text-right">{t("accounts.totalMeals")}</TableHead>
           <TableHead className="text-right">{t("accounts.mealRate")}</TableHead>
-          <TableHead className="text-right">{t("accounts.totalBazar")}</TableHead>
           <TableHead className="text-right">{t("accounts.expense")}</TableHead>
+          <TableHead className="text-right">{t("accounts.totalBazar")}</TableHead>
           <TableHead className="pr-4 text-right">{t("accounts.balance")}</TableHead>
         </TableRow>
       </TableHeader>
@@ -58,11 +59,11 @@ export function SettlementTable({
               </span>
             </TableCell>
             <TableCell className="tabular text-right">{num(r.meals, 1)}</TableCell>
-            <TableCell className="tabular text-right text-muted-foreground">{money(mealRate, { rate: true })}</TableCell>
+            <TableCell className="tabular text-right text-muted-foreground"><Money value={mealRate} rate /></TableCell>
+            <TableCell className="tabular text-right font-medium"><Money value={r.total_cost} /></TableCell>
             <TableCell className="tabular text-right">
               <TotalBazar row={r} />
             </TableCell>
-            <TableCell className="tabular text-right font-medium">{money(r.total_cost)}</TableCell>
             <TableCell className="pr-4 text-right">
               <BalanceAmount balance={r.balance} />
             </TableCell>
@@ -75,8 +76,8 @@ export function SettlementTable({
             <TableCell className="pl-4 font-semibold">{t("accounts.totals")}</TableCell>
             <TableCell className="tabular text-right font-semibold">{num(sum("meals"), 1)}</TableCell>
             <TableCell />
-            <TableCell className="tabular text-right font-semibold">{money(sum("paid"))}</TableCell>
-            <TableCell className="tabular text-right font-semibold">{money(sum("total_cost"))}</TableCell>
+            <TableCell className="tabular text-right font-semibold"><Money value={sum("total_cost")} /></TableCell>
+            <TableCell className="tabular text-right font-semibold"><Money value={sum("paid")} /></TableCell>
             <TableCell className="pr-4" />
           </TableRow>
         </TableFooter>
@@ -89,7 +90,7 @@ function TotalBazar({ row }: { row: SettlementRow }) {
   const { t, money } = useI18n()
   return (
     <>
-      <span className="block">{money(row.paid)}</span>
+      <span className="block"><Money value={row.paid} /></span>
       {row.deposit > 0.005 && (
         <span className="block text-[0.7rem] text-muted-foreground">{t("accounts.inclDeposit", { amount: money(row.deposit) })}</span>
       )}
@@ -109,7 +110,7 @@ export function SettlementCard({
   className?: string
   onSelect?: (row: SettlementRow) => void
 }) {
-  const { localName, t, money, num } = useI18n()
+  const { localName, t, num } = useI18n()
   const kind = balanceKind(row.balance)
   return (
     <div
@@ -133,13 +134,13 @@ export function SettlementCard({
 
       <div className="grid grid-cols-3 gap-2">
         <Stat icon={UtensilsCrossed} label={t("accounts.totalMeals")} value={num(row.meals, 1)} />
-        <Stat icon={Calculator} label={t("accounts.mealRate")} value={money(mealRate, { rate: true })} />
-        <Stat icon={ShoppingBasket} label={t("accounts.bazar")} value={money(row.paid)} />
+        <Stat icon={Calculator} label={t("accounts.mealRate")} value={<Money value={mealRate} rate />} />
+        <Stat icon={ShoppingBasket} label={t("accounts.bazar")} value={<Money value={row.paid} />} />
       </div>
 
       <div className="tabular flex items-center justify-between text-sm">
         <span className="text-muted-foreground">{t("accounts.expense")}</span>
-        <span className="font-semibold">{money(row.total_cost)}</span>
+        <span className="font-semibold"><Money value={row.total_cost} /></span>
       </div>
 
       <div
@@ -151,13 +152,13 @@ export function SettlementCard({
         )}
       >
         <span>{t(`accounts.${kind}`)}</span>
-        <span className="text-lg">{money(Math.abs(row.balance))}</span>
+        <span className="text-lg"><Money value={Math.abs(row.balance)} /></span>
       </div>
     </div>
   )
 }
 
-function Stat({ icon: Icon, label, value }: { icon: typeof Calculator; label: string; value: string }) {
+function Stat({ icon: Icon, label, value }: { icon: typeof Calculator; label: string; value: React.ReactNode }) {
   return (
     <div className="min-w-0 rounded-lg bg-muted/60 px-2.5 py-2">
       <p className="flex items-center gap-1 text-[0.65rem] text-muted-foreground">

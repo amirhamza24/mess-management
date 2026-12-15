@@ -1,6 +1,6 @@
 "use client"
 
-import { ChevronLeft, ChevronRight, ClipboardCopy, Eraser, Loader2, Minus, Plus, Save, Users } from "lucide-react"
+import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardCopy, Eraser, Loader2, Minus, Plus, Save, Users } from "lucide-react"
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { EmptyState } from "@/components/common/empty-state"
@@ -117,6 +117,7 @@ export function DailyMealEditor({
   date,
   onDateChange,
   canEdit,
+  onBack,
 }: {
   cycle: MonthlyCycle
   members: CycleMember[]
@@ -124,6 +125,8 @@ export function DailyMealEditor({
   date: string
   onDateChange: (iso: string) => void
   canEdit: boolean
+  /** Shows a Back button (return to the month overview without saving). */
+  onBack?: () => void
 }) {
   const { localName, t, num, date: fmtDate, weekday } = useI18n()
   const confirmSave = useConfirmSave()
@@ -221,7 +224,12 @@ export function DailyMealEditor({
     <div className="grid grid-cols-1 gap-4">
       {/* Date bar */}
       <div className="flex flex-col gap-3 border-b px-4 pb-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {onBack && (
+            <Button variant="outline" size="sm" onClick={onBack} className="mr-1">
+              <ArrowLeft /> {t("common.back")}
+            </Button>
+          )}
           <Button variant="outline" size="icon" onClick={() => shiftDay(-1)} disabled={date <= minDate} aria-label={t("common.previous")}>
             <ChevronLeft />
           </Button>

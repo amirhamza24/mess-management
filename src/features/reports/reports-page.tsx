@@ -1,7 +1,7 @@
 "use client"
 
-import { AnimatePresence, motion } from "framer-motion"
-import { FileDown, PieChart, Receipt, ShoppingBasket, Users } from "lucide-react"
+import { AnimatePresence, motion, type Variants } from "framer-motion"
+import { FileDown, PieChart, Receipt, ShoppingBasket, Users, type LucideIcon } from "lucide-react"
 import { useState } from "react"
 import { DownloadMenu } from "@/components/common/download-menu"
 import { ErrorState } from "@/components/common/error-state"
@@ -10,7 +10,8 @@ import { PageHeader } from "@/components/common/page-header"
 import { TableSkeleton } from "@/components/common/skeletons"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import type { TKey } from "@/i18n"
 import { useI18n } from "@/components/providers/i18n-provider"
 import { useCycleSummary } from "@/features/accounts/queries"
 import { MonthGate } from "@/features/cycles/month-gate"
@@ -21,6 +22,19 @@ import { MemberReport } from "./member-report"
 import { ExpenseReportTable, MonthlyReportGrid } from "./report-sections"
 
 type Tab = "hisab" | "monthly" | "member" | "expense"
+
+const TABS: { value: Tab; icon: LucideIcon; label: TKey }[] = [
+  { value: "hisab", icon: ShoppingBasket, label: "hisabReport.tab" },
+  { value: "monthly", icon: PieChart, label: "reports.monthly" },
+  { value: "member", icon: Users, label: "reports.member" },
+  { value: "expense", icon: Receipt, label: "reports.expense" },
+]
+
+const panel: Variants = {
+  enter: (d: number) => ({ opacity: 0, x: 24 * d, filter: "blur(4px)" }),
+  center: { opacity: 1, x: 0, filter: "blur(0px)" },
+  exit: (d: number) => ({ opacity: 0, x: -24 * d, filter: "blur(4px)" }),
+}
 
 export function ReportsPage() {
   const { t } = useI18n()
@@ -44,6 +58,13 @@ function ReportsContent({ cycle }: { cycle: MonthlyCycle }) {
   const { t, monthName } = useI18n()
   const { mess } = useMess()
   const [tab, setTab] = useState<Tab>("hisab")
+  // Slide direction: content enters from the side of the tab that was clicked.
+  const [dir, setDir] = useState(1)
+  const changeTab = (next: Tab) => {
+    const order = TABS.map((x) => x.value)
+    setDir(order.indexOf(next) >= order.indexOf(tab) ? 1 : -1)
+    setTab(next)
+  }
   const summary = useCycleSummary(cycle.id)
   const month = monthName(cycle.year, cycle.month)
 
@@ -58,27 +79,35 @@ function ReportsContent({ cycle }: { cycle: MonthlyCycle }) {
           </Button>
         }
       />
-      <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="gap-4">
-        <TabsList className="scrollbar-thin h-9 w-full justify-start overflow-x-auto sm:w-fit">
-          <TabsTrigger value="hisab" className="px-3"><ShoppingBasket /> <span className="truncate">{t("hisabReport.tab")}</span></TabsTrigger>
-          <TabsTrigger value="monthly" className="px-3"><PieChart /> <span className="truncate">{t("reports.monthly")}</span></TabsTrigger>
-          <TabsTrigger value="member" className="px-3"><Users /> <span className="truncate">{t("reports.member")}</span></TabsTrigger>
-          <TabsTrigger value="expense" className="px-3"><Receipt /> <span className="truncate">{t("reports.expense")}</span></TabsTrigger>
+      <Tabs value={tab} onValueChange={(v) => changeTab(v as Tab)} className="gap-4">
+        <TabsList className="scrollbar-thin relative h-auto! w-full justify-start gap-1 overflow-x-auto rounded-xl border bg-card p-1.5 shadow-xs sm:w-fit">
+          <TabsIndicator className="rounded-lg bg-linear-to-r from-violet-600 via-fuchsia-600 to-indigo-600 shadow-[0_6px_16px_-6px_rgb(124_58_237/0.55)]" />
+          {TABS.map(({ value, icon: Icon, label }) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className="z-10 h-9 flex-none rounded-lg px-3.5 text-muted-foreground transition-colors duration-300 hover:bg-muted/70 data-active:bg-transparent! data-active:text-white! data-active:shadow-none! data-active:hover:bg-transparent dark:data-active:border-transparent!"
+            >
+              <Icon /> <span className="truncate">{t(label)}</span>
+            </TabsTrigger>
+          ))}
         </TabsList>
 
-        <Card className="gap-0 p-0 shadow-xs">
+        <Card className="gap-0 overflow-hidden p-0 shadow-xs">
           {summary.isPending ? (
             <TableSkeleton rows={6} cols={4} />
           ) : summary.isError ? (
             <ErrorState error={summary.error} onRetry={() => summary.refetch()} />
           ) : (
-            <AnimatePresence mode="wait" initial={false}>
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
               <motion.div
                 key={tab}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.18 }}
+                custom={dir}
+                variants={panel}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               >
                 <CardHeader className="flex flex-row items-center justify-between gap-3 border-b py-4">
                   <div className="grid gap-1">

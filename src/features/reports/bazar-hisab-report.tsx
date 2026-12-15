@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { ArrowDownLeft, ArrowUpRight, Calculator, CheckCircle2, Divide, Receipt, ShoppingBasket, UtensilsCrossed } from "lucide-react"
 import { forwardRef } from "react"
 import { useI18n } from "@/components/providers/i18n-provider"
@@ -18,7 +19,7 @@ export const BazarHisabReport = forwardRef<
   HTMLDivElement,
   { s: CycleSummary; messName: string; month: string; className?: string }
 >(function BazarHisabReport({ s, messName, month, className }, ref) {
-  const { localName, t, money, num, date } = useI18n()
+  const { localName, t, num, date } = useI18n()
   const rows = s.members
   const byBazar = [...rows].sort((a, b) => b.bazar - a.bazar || a.full_name.localeCompare(b.full_name))
   const receive = rows.filter((r) => r.balance < -0.005).sort((a, b) => a.balance - b.balance)
@@ -39,14 +40,14 @@ export const BazarHisabReport = forwardRef<
             </p>
           </div>
           <div className="grid grid-cols-3 gap-2 @3xl:gap-3">
-            <HeaderStat icon={ShoppingBasket} label={t("hisabReport.totalBazar")} value={money(s.food_total)} />
+            <HeaderStat icon={ShoppingBasket} label={t("hisabReport.totalBazar")} value={<Money value={s.food_total} />} />
             <HeaderStat icon={UtensilsCrossed} label={t("hisabReport.totalMeals")} value={num(s.total_meals, 1)} />
-            <HeaderStat icon={Calculator} label={t("hisabReport.mealRate")} value={money(s.meal_rate, { rate: true })} highlight />
+            <HeaderStat icon={Calculator} label={t("hisabReport.mealRate")} value={<Money value={s.meal_rate} rate />} highlight />
           </div>
         </div>
       </div>
 
-      <div className="grid gap-7 px-5 py-6 @3xl:px-8">
+      <div className="grid grid-cols-1 gap-7 px-5 py-6 @3xl:px-8">
         {/* 1. Bazar by person */}
         <section>
           <SectionTitle n={1} title={t("hisabReport.bazarByPerson")} desc={t("hisabReport.bazarByPersonDesc")} />
@@ -66,7 +67,7 @@ export const BazarHisabReport = forwardRef<
                   </span>
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-slate-600">{t("hisabReport.unassigned")}</p>
-                    <p className="tabular text-lg font-bold text-slate-700">{money(s.bazar_unassigned)}</p>
+                    <p className="tabular text-lg font-bold text-slate-700"><Money value={s.bazar_unassigned} /></p>
                     <p className="text-[0.7rem] text-slate-400">{t("hisabReport.unassignedHint")}</p>
                   </div>
                 </div>
@@ -78,13 +79,13 @@ export const BazarHisabReport = forwardRef<
         {/* 2. Meal rate + other share */}
         <section>
           <SectionTitle n={2} title={t("hisabReport.rateTitle")} />
-          <div className="grid gap-3 @4xl:grid-cols-[1fr_auto]">
+          <div className="grid grid-cols-1 gap-3 @4xl:grid-cols-[1fr_auto]">
             <div className="flex flex-wrap items-stretch gap-2 rounded-2xl bg-violet-50 p-3 ring-1 ring-violet-100 @xl:flex-nowrap">
-              <FormulaBox label={t("hisabReport.totalBazar")} value={money(s.food_total)} />
+              <FormulaBox label={t("hisabReport.totalBazar")} value={<Money value={s.food_total} />} />
               <Op icon={Divide} />
               <FormulaBox label={t("hisabReport.totalMeals")} value={num(s.total_meals, 1)} />
               <Op text="=" />
-              <FormulaBox label={t("hisabReport.mealRate")} value={money(s.meal_rate, { rate: true })} strong />
+              <FormulaBox label={t("hisabReport.mealRate")} value={<Money value={s.meal_rate} rate />} strong />
             </div>
             {s.other_total > 0 && (
               <div className="flex items-center gap-3 rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-100">
@@ -94,8 +95,8 @@ export const BazarHisabReport = forwardRef<
                 <div className="tabular text-sm">
                   <p className="font-medium text-amber-900">{t("hisabReport.otherTitle")}</p>
                   <p className="text-amber-800">
-                    {money(s.other_total)} ÷ {num(s.member_count)} {t("hisabReport.members")} ={" "}
-                    <strong>{money(s.other_share)}</strong> {t("hisabReport.perMember")}
+                    <Money value={s.other_total} /> ÷ {num(s.member_count)} {t("hisabReport.members")} ={" "}
+                    <strong><Money value={s.other_share} /></strong> {t("hisabReport.perMember")}
                   </p>
                 </div>
               </div>
@@ -113,8 +114,8 @@ export const BazarHisabReport = forwardRef<
                   <th className="px-3 py-2.5 text-left font-semibold">{t("common.member")}</th>
                   <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.totalMeals")}</th>
                   <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.mealRate")}</th>
-                  <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.totalBazar")}</th>
                   <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.expense")}</th>
+                  <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.totalBazar")}</th>
                   <th className="px-3 py-2.5 text-right font-semibold">{t("accounts.balance")}</th>
                 </tr>
               </thead>
@@ -123,9 +124,9 @@ export const BazarHisabReport = forwardRef<
                   <tr key={r.member_id} className={cn("border-t border-slate-100", i % 2 === 1 && "bg-slate-50/70")}>
                     <td className="px-3 py-2.5 font-medium">{localName(r)}</td>
                     <td className="px-3 py-2.5 text-right">{num(r.meals, 1)}</td>
-                    <td className="px-3 py-2.5 text-right text-slate-500">{money(s.meal_rate, { rate: true })}</td>
-                    <td className="px-3 py-2.5 text-right text-sky-700">{money(r.paid)}</td>
-                    <td className="px-3 py-2.5 text-right font-semibold">{money(r.total_cost)}</td>
+                    <td className="px-3 py-2.5 text-right text-slate-500"><Money value={s.meal_rate} rate /></td>
+                    <td className="px-3 py-2.5 text-right font-semibold"><Money value={r.total_cost} /></td>
+                    <td className="px-3 py-2.5 text-right text-sky-700"><Money value={r.paid} /></td>
                     <td className="px-3 py-2.5 text-right">
                       <BalancePill balance={r.balance} />
                     </td>
@@ -138,8 +139,8 @@ export const BazarHisabReport = forwardRef<
                     <td className="px-3 py-2.5">{t("hisabReport.total")}</td>
                     <td className="px-3 py-2.5 text-right">{num(sum(rows, "meals"), 1)}</td>
                     <td className="px-3 py-2.5" />
-                    <td className="px-3 py-2.5 text-right">{money(sum(rows, "paid"))}</td>
-                    <td className="px-3 py-2.5 text-right">{money(sum(rows, "total_cost"))}</td>
+                    <td className="px-3 py-2.5 text-right"><Money value={sum(rows, "total_cost")} /></td>
+                    <td className="px-3 py-2.5 text-right"><Money value={sum(rows, "paid")} /></td>
                     <td className="px-3 py-2.5" />
                   </tr>
                 </tfoot>
@@ -151,7 +152,7 @@ export const BazarHisabReport = forwardRef<
         {/* 4. Final list */}
         <section>
           <SectionTitle n={4} title={t("hisabReport.finalTitle")} />
-          <div className="grid gap-3 @3xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-2">
             <FinalList
               tone="receive"
               title={t("hisabReport.willReceive")}
@@ -205,7 +206,7 @@ const initials = (name: string) =>
     .join("")
 
 function BazarCard({ row, tone, pct, label }: { row: SettlementRow; tone: number; pct: number; label: string }) {
-  const { localName, money } = useI18n()
+  const { localName } = useI18n()
   const none = row.bazar <= 0
   const c = CARD_TONES[tone % CARD_TONES.length]
   return (
@@ -221,7 +222,7 @@ function BazarCard({ row, tone, pct, label }: { row: SettlementRow; tone: number
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-medium text-slate-700">{localName(row)}</p>
-          <p className={cn("tabular text-xl font-bold", none ? "text-slate-400" : c.text)}>{money(row.bazar)}</p>
+          <p className={cn("tabular text-xl font-bold", none ? "text-slate-400" : c.text)}><Money value={row.bazar} /></p>
         </div>
       </div>
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/80 ring-1 ring-slate-100">
@@ -240,7 +241,7 @@ function HeaderStat({
 }: {
   icon: typeof ShoppingBasket
   label: string
-  value: string
+  value: React.ReactNode
   highlight?: boolean
 }) {
   return (
@@ -268,7 +269,7 @@ function SectionTitle({ n, title, desc }: { n: number; title: string; desc?: str
   )
 }
 
-function FormulaBox({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function FormulaBox({ label, value, strong }: { label: string; value: React.ReactNode; strong?: boolean }) {
   return (
     <div
       className={cn(
@@ -291,7 +292,7 @@ function Op({ icon: Icon, text }: { icon?: typeof Divide; text?: string }) {
 }
 
 function BalancePill({ balance }: { balance: number }) {
-  const { t, money } = useI18n()
+  const { t } = useI18n()
   if (Math.abs(balance) <= 0.005)
     return <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-500">{t("hisabReport.settled")}</span>
   const receive = balance < 0
@@ -303,7 +304,7 @@ function BalancePill({ balance }: { balance: number }) {
       )}
     >
       {receive ? <ArrowDownLeft className="size-3" /> : <ArrowUpRight className="size-3" />}
-      {money(Math.abs(balance))} · {t(receive ? "hisabReport.willReceive" : "hisabReport.willPay")}
+      <Money value={Math.abs(balance)} /> · {t(receive ? "hisabReport.willReceive" : "hisabReport.willPay")}
     </span>
   )
 }
@@ -323,12 +324,12 @@ function FinalList({
   empty: string
   totalLabel: string
 }) {
-  const { localName, money } = useI18n()
+  const { localName } = useI18n()
   const receive = tone === "receive"
   const Icon = receive ? ArrowDownLeft : ArrowUpRight
   const total = rows.reduce((a, r) => a + Math.abs(r.balance), 0)
   return (
-    <div className={cn("overflow-hidden rounded-2xl ring-1", receive ? "ring-emerald-200" : "ring-rose-200")}>
+    <div className={cn("flex flex-col overflow-hidden rounded-2xl ring-1", receive ? "ring-emerald-200" : "ring-rose-200")}>
       <div className={cn("flex items-center gap-3 px-4 py-3 text-white", receive ? "bg-emerald-600" : "bg-rose-600")}>
         <span className="flex size-9 items-center justify-center rounded-full bg-white/20">
           <Icon className="size-4" />
@@ -339,25 +340,25 @@ function FinalList({
         </div>
       </div>
       {rows.length === 0 ? (
-        <p className="px-4 py-5 text-center text-sm text-slate-400">{empty}</p>
+        <p className="flex flex-1 items-center justify-center px-4 py-5 text-center text-sm text-slate-400">{empty}</p>
       ) : (
-        <ul className={cn("divide-y", receive ? "divide-emerald-100 bg-emerald-50/40" : "divide-rose-100 bg-rose-50/40")}>
+        <ul className={cn("flex-1 divide-y", receive ? "divide-emerald-100 bg-emerald-50/40" : "divide-rose-100 bg-rose-50/40")}>
           {rows.map((r) => (
             <li key={r.member_id} className="flex items-center justify-between gap-3 px-4 py-2.5">
-              <span className="truncate text-sm font-medium">{localName(r)}</span>
-              <span className={cn("tabular font-bold", receive ? "text-emerald-700" : "text-rose-700")}>{money(Math.abs(r.balance))}</span>
+              <span className="min-w-0 truncate text-sm font-medium">{localName(r)}</span>
+              <span className={cn("tabular shrink-0 font-bold", receive ? "text-emerald-700" : "text-rose-700")}><Money value={Math.abs(r.balance)} /></span>
             </li>
           ))}
         </ul>
       )}
       <div
         className={cn(
-          "tabular flex items-center justify-between border-t px-4 py-2.5 text-sm font-semibold",
-          receive ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-rose-200 bg-rose-50 text-rose-800"
+          "tabular flex items-center justify-between border-t-2 px-4 py-3 font-bold",
+          receive ? "border-emerald-300 bg-emerald-100 text-emerald-900" : "border-rose-300 bg-rose-100 text-rose-900"
         )}
       >
-        <span>{totalLabel}</span>
-        <span>{money(total)}</span>
+        <span className="text-sm uppercase tracking-wide">{totalLabel}</span>
+        <span className="text-base"><Money value={total} /></span>
       </div>
     </div>
   )

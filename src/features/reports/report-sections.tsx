@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import { useI18n } from "@/components/providers/i18n-provider"
 import type { TKey } from "@/i18n"
 import type { CycleSummary, OtherCategory } from "@/lib/types"
@@ -9,17 +10,17 @@ const UTILITIES: OtherCategory[] = ["electricity", "gas", "water", "internet"]
 
 /** Monthly totals as label/value pairs (shared by the Reports page and the PDF). */
 export function useMonthlyReportRows(s: CycleSummary) {
-  const { t, money, num } = useI18n()
+  const { t, num } = useI18n()
   return [
     { label: t("reports.totalMembers"), value: num(s.member_count) },
     { label: t("reports.totalMeals"), value: num(s.total_meals, 1) },
-    { label: t("reports.foodExpense"), value: money(s.food_total) },
-    { label: t("reports.mealRate"), value: money(s.meal_rate, { rate: true }) },
-    { label: t("reports.otherExpenses"), value: money(s.other_total) },
-    { label: t("reports.totalPayments"), value: money(s.total_deposit), tone: "success" },
-    { label: t("reports.totalDue"), value: money(s.total_due), tone: "danger" },
-    { label: t("reports.totalAdvance"), value: money(s.total_advance), tone: "success" },
-  ] as { label: string; value: string; tone?: "success" | "danger" }[]
+    { label: t("reports.foodExpense"), value: <Money value={s.food_total} /> },
+    { label: t("reports.mealRate"), value: <Money value={s.meal_rate} rate /> },
+    { label: t("reports.otherExpenses"), value: <Money value={s.other_total} /> },
+    { label: t("reports.totalPayments"), value: <Money value={s.total_deposit} />, tone: "success" },
+    { label: t("reports.totalDue"), value: <Money value={s.total_due} />, tone: "danger" },
+    { label: t("reports.totalAdvance"), value: <Money value={s.total_advance} />, tone: "success" },
+  ] as { label: string; value: React.ReactNode; tone?: "success" | "danger" }[]
 }
 
 export function MonthlyReportGrid({ s, compact }: { s: CycleSummary; compact?: boolean }) {
@@ -46,7 +47,7 @@ export function MonthlyReportGrid({ s, compact }: { s: CycleSummary; compact?: b
 }
 
 function ExpenseSection({ title, rows, total }: { title: string; rows: { label: string; amount: number }[]; total: number }) {
-  const { t, money } = useI18n()
+  const { t } = useI18n()
   return (
     <tbody className="print-avoid-break">
       <tr className="bg-muted/50">
@@ -57,12 +58,12 @@ function ExpenseSection({ title, rows, total }: { title: string; rows: { label: 
       {rows.map((r) => (
         <tr key={r.label} className="border-t">
           <td className="px-4 py-2 text-muted-foreground">{r.label}</td>
-          <td className="tabular px-4 py-2 text-right">{money(r.amount)}</td>
+          <td className="tabular px-4 py-2 text-right"><Money value={r.amount} /></td>
         </tr>
       ))}
       <tr className="border-t font-semibold">
         <td className="px-4 py-2">{t("common.total")}</td>
-        <td className="tabular px-4 py-2 text-right">{money(total)}</td>
+        <td className="tabular px-4 py-2 text-right"><Money value={total} /></td>
       </tr>
     </tbody>
   )
@@ -70,7 +71,7 @@ function ExpenseSection({ title, rows, total }: { title: string; rows: { label: 
 
 /** Food, utilities and other expenses — kept as separate accounts. House rent has its own page. */
 export function ExpenseReportTable({ s }: { s: CycleSummary }) {
-  const { t, money } = useI18n()
+  const { t } = useI18n()
   const utilities = s.other_by_category.filter((c) => UTILITIES.includes(c.category))
   const others = s.other_by_category.filter((c) => !UTILITIES.includes(c.category))
   const sum = (rows: { amount: number }[]) => rows.reduce((a, r) => a + r.amount, 0)
@@ -95,7 +96,7 @@ export function ExpenseReportTable({ s }: { s: CycleSummary }) {
       <tbody>
         <tr className="border-t-2 bg-accent/60 text-base font-bold">
           <td className="px-4 py-3">{t("reports.grandTotal")}</td>
-          <td className="tabular px-4 py-3 text-right">{money(s.food_total + s.other_total)}</td>
+          <td className="tabular px-4 py-3 text-right"><Money value={s.food_total + s.other_total} /></td>
         </tr>
       </tbody>
     </table>

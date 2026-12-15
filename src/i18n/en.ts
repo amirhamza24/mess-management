@@ -26,6 +26,8 @@ export const en = {
     language: "Language",
     more: "More",
     menu: "Menu",
+    collapse: "Collapse sidebar",
+    expand: "Expand sidebar",
     logoutConfirmTitle: "Log out?",
     logoutConfirm: "Are you sure you want to log out of MessHisab?",
     loggingOut: "Logging out...",

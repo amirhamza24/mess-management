@@ -1,5 +1,6 @@
 "use client"
 
+import { Money } from "@/components/common/animated-number"
 import {
   Calculator,
   CircleDollarSign,
@@ -136,14 +137,14 @@ function ManagerDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary }
 
   const fmtMoney = (n: number) => money(n)
   const cards = [
-    { icon: Users, label: t("dashboard.totalMembers"), value: s.member_count, format: (n: number) => num(Math.round(n)) },
-    { icon: UtensilsCrossed, label: t("dashboard.totalMeals"), value: s.total_meals, format: (n: number) => num(n, 1) },
-    { icon: ShoppingBasket, label: t("dashboard.foodExpense"), value: s.food_total, format: fmtMoney, tone: "primary" as const },
-    { icon: Calculator, label: t("dashboard.mealRate"), value: s.meal_rate, format: (n: number) => money(n, { rate: true }), tone: "primary" as const },
-    { icon: Home, label: t("dashboard.houseRent"), value: s.rent_total, format: fmtMoney },
-    { icon: Receipt, label: t("dashboard.otherExpense"), value: s.other_total, format: fmtMoney },
-    { icon: Wallet, label: t("dashboard.totalPayments"), value: s.total_deposit, format: fmtMoney, tone: "success" as const },
-    { icon: TrendingDown, label: t("dashboard.totalDue"), value: s.total_due, format: fmtMoney, tone: "danger" as const },
+    { icon: Users, label: t("dashboard.totalMembers"), value: s.member_count, format: (n: number) => num(Math.round(n)), color: "indigo" as const },
+    { icon: UtensilsCrossed, label: t("dashboard.totalMeals"), value: s.total_meals, format: (n: number) => num(n, 1), color: "orange" as const },
+    { icon: ShoppingBasket, label: t("dashboard.foodExpense"), value: s.food_total, format: fmtMoney, color: "emerald" as const },
+    { icon: Calculator, label: t("dashboard.mealRate"), value: s.meal_rate, format: (n: number) => money(n, { rate: true }), color: "violet" as const },
+    { icon: Home, label: t("dashboard.houseRent"), value: s.rent_total, format: fmtMoney, color: "sky" as const },
+    { icon: Receipt, label: t("dashboard.otherExpense"), value: s.other_total, format: fmtMoney, color: "amber" as const },
+    { icon: Wallet, label: t("dashboard.totalPayments"), value: s.total_deposit, format: fmtMoney, color: "teal" as const },
+    { icon: TrendingDown, label: t("dashboard.totalDue"), value: s.total_due, format: fmtMoney, color: "rose" as const },
   ]
 
   // Fixed entity → colour mapping for the breakdown.
@@ -218,12 +219,12 @@ function MemberDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary })
   const kind = balanceKind(me.balance)
   const fmtMoney = (n: number) => money(n)
   const cards = [
-    { icon: UtensilsCrossed, label: t("dashboard.myMeals"), value: me.meals, format: (n: number) => num(n, 1) },
-    { icon: Calculator, label: t("dashboard.myMealCost"), value: me.meal_cost, format: fmtMoney, tone: "primary" as const, hint: `${t("dashboard.mealRate")}: ${money(s.meal_rate, { rate: true })}` },
-    { icon: Home, label: t("dashboard.myRent"), value: me.rent, format: fmtMoney },
-    { icon: Receipt, label: t("dashboard.myOtherShare"), value: me.other_share, format: fmtMoney },
-    { icon: CircleDollarSign, label: t("dashboard.totalPayable"), value: me.total_cost, format: fmtMoney },
-    { icon: Wallet, label: t("dashboard.paidAmount"), value: me.paid, format: fmtMoney, tone: "success" as const },
+    { icon: UtensilsCrossed, label: t("dashboard.myMeals"), value: me.meals, format: (n: number) => num(n, 1), color: "orange" as const },
+    { icon: Calculator, label: t("dashboard.myMealCost"), value: me.meal_cost, format: fmtMoney, color: "violet" as const, hint: `${t("dashboard.mealRate")}: ${money(s.meal_rate, { rate: true })}` },
+    { icon: Home, label: t("dashboard.myRent"), value: me.rent, format: fmtMoney, color: "sky" as const },
+    { icon: Receipt, label: t("dashboard.myOtherShare"), value: me.other_share, format: fmtMoney, color: "amber" as const },
+    { icon: CircleDollarSign, label: t("dashboard.totalPayable"), value: me.total_cost, format: fmtMoney, color: "indigo" as const },
+    { icon: Wallet, label: t("dashboard.paidAmount"), value: me.paid, format: fmtMoney, color: "teal" as const },
   ]
 
   return (
@@ -246,7 +247,7 @@ function MemberDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary })
               <p className="text-[0.8rem] font-medium text-muted-foreground">{t("dashboard.dueAdvance")}</p>
               <p className={cn("tabular mt-1 text-2xl font-semibold", kind === "due" && "text-destructive", kind === "advance" && "text-success")}>
                 {kind === "advance" ? "+" : ""}
-                {money(Math.abs(me.balance))}
+                <Money value={Math.abs(me.balance)} />
               </p>
             </div>
             <BalanceBadge balance={me.balance} className="text-sm" />
@@ -311,7 +312,7 @@ function MemberDashboard({ cycle, s }: { cycle: MonthlyCycle; s: CycleSummary })
                         {t(`paymentMethods.${p.payment_method}`)} · {t(p.purpose === "rent" ? "payments.purposeRent" : "payments.purposeMess")}
                       </p>
                     </div>
-                    <span className="tabular font-semibold text-success">{money(p.amount)}</span>
+                    <span className="tabular font-semibold text-success"><Money value={p.amount} /></span>
                   </li>
                 ))}
               </ul>
