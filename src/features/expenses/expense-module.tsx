@@ -32,6 +32,7 @@ import { toNumber } from "@/lib/format"
 import { deleteExpense } from "@/actions/records"
 import { errOf } from "@/lib/api"
 import type { MonthlyCycle } from "@/lib/types"
+import { MESS_FUND } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { EXPENSE_KINDS, type ExpenseKind } from "./config"
 import { ExpenseFormDialog } from "./expense-form-dialog"
@@ -83,13 +84,24 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
   const { members } = useCycleMembers(cycle.id)
 
   const [category, setCategory] = useState("")
+  // "" = everyone, MESS_FUND = bazar bought from deposits (paid_by null), else a member id.
+  const [buyer, setBuyer] = useState("")
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<ExpenseRow | null>(null)
   const [deleting, setDeleting] = useState<ExpenseRow | null>(null)
   const [busy, setBusy] = useState(false)
 
   const rows = useMemo(() => query.data ?? [], [query.data])
-  const filtered = category ? rows.filter((r) => r.category === category) : rows
+  const filtered = rows.filter(
+    (r) =>
+      (!category || r.category === category) &&
+      (!buyer || (buyer === MESS_FUND ? r.paid_by === null : r.paid_by === buyer))
+  )
+  const buyerOptions = [
+    { value: "", label: t("common.allMembers") },
+    ...members.map((m) => ({ value: m.id, label: nameOf(m.id) })),
+    ...(kind === "food" ? [{ value: MESS_FUND, label: t("bazar.messFund") }] : []),
+  ]
   const total = rows.reduce((s, r) => s + toNumber(r.amount), 0)
 
   // Group by date (newest first) with daily totals.
@@ -142,6 +154,27 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
     toast.success(t(`${cfg.ns}.deleted` as TKey))
     setDeleting(null)
     await invalidate(cycle.id, [cfg.queryKey])
+  }
+
+  // Rows sharing a split_group are one bazar paid by several members.
+  const groupOf = (r: ExpenseRow | null) => {
+    const g = r && "split_group" in r ? r.split_group : null
+    return g ? rows.filter((x) => "split_group" in x && x.split_group === g) : []
+  }
+  const editingGroup = useMemo(() => groupOf(editing), [editing, rows]) // eslint-disable-line react-hooks/exhaustive-deps
+  const deletingGroup = groupOf(deleting)
+  const groupPayers = new Set(editingGroup.map((r) => r.paid_by))
+  const splitBadge = (r: ExpenseRow) => {
+    const n = groupOf(r).length
+    return n > 1 ? (
+      <span
+        title={t("bazar.splitOf", { count: n })}
+        className="ml-1.5 inline-flex items-center gap-1 rounded-full bg-violet-100 px-1.5 py-0.5 align-middle text-[0.65rem] font-semibold text-violet-700 dark:bg-violet-950 dark:text-violet-300"
+      >
+        <Users className="size-3" />
+        {num(n)}
+      </span>
+    ) : null
   }
 
   const catLabel = (c: string) => t(`${cfg.categoryPrefix}.${c}` as TKey)
@@ -216,12 +249,20 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
             <h2 className="text-sm font-semibold">{t("bazar.byMember")}</h2>
           </div>
           <div className="relative grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {byBuyer.map((b, i) => (
-              <div
-                key={b.id || "fund"}
+            {byBuyer.map((b, i) => {
+              const value = b.id || MESS_FUND
+              const active = buyer === value
+              return (
+              <button
+                type="button"
+                key={value}
+                onClick={() => setBuyer(active ? "" : value)}
+                aria-pressed={active}
                 className={cn(
-                  "flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-sm transition-shadow hover:shadow-sm",
-                  b.amount > 0 ? TONES[i % TONES.length].tile : "border-border bg-card/70"
+                  "flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-sm transition-all hover:shadow-sm",
+                  b.amount > 0 ? TONES[i % TONES.length].tile : "border-border bg-card/70",
+                  active && "shadow-md ring-2 ring-violet-500 ring-offset-1 ring-offset-background",
+                  buyer && !active && "opacity-60"
                 )}
               >
                 <span className={cn("flex min-w-0 items-center gap-2", !b.id && "text-muted-foreground")}>
@@ -231,8 +272,9 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                 <span className={cn("tabular shrink-0 font-semibold", b.amount === 0 && "text-muted-foreground")}>
                   <Money value={b.amount} />
                 </span>
-              </div>
-            ))}
+              </button>
+              )
+            })}
           </div>
         </Card>
       )}
@@ -245,12 +287,20 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_18rem]">
         <Card className="gap-0 p-0 shadow-xs">
           <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
-            <SimpleSelect
-              value={category}
-              onChange={setCategory}
-              options={[{ value: "", label: t("common.all") }, ...cfg.categories.map((c) => ({ value: c, label: catLabel(c) }))]}
-              className="sm:w-52"
-            />
+            <div className="grid grid-cols-2 gap-2 sm:flex">
+              <SimpleSelect
+                value={category}
+                onChange={setCategory}
+                options={[{ value: "", label: t("common.all") }, ...cfg.categories.map((c) => ({ value: c, label: catLabel(c) }))]}
+                className="sm:w-44"
+              />
+              <SimpleSelect
+                value={buyer}
+                onChange={setBuyer}
+                options={buyerOptions}
+                className="sm:w-48"
+              />
+            </div>
             {canEdit && (
               <Button onClick={openAdd}>
                 <Plus /> {t(`${cfg.ns}.add` as TKey)}
@@ -314,7 +364,10 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                           </span>
                         </TableCell>
                         <TableCell className="max-w-48 truncate text-muted-foreground">{r.description || "—"}</TableCell>
-                        <TableCell className="text-muted-foreground">{r.paid_by ? nameOf(r.paid_by) : kind === "food" ? t("bazar.messFund") : "—"}</TableCell>
+                        <TableCell className="whitespace-nowrap text-muted-foreground">
+                          {r.paid_by ? nameOf(r.paid_by) : kind === "food" ? t("bazar.messFund") : "—"}
+                          {splitBadge(r)}
+                        </TableCell>
                         <TableCell className="max-w-40 truncate text-muted-foreground">{r.note || "—"}</TableCell>
                         <TableCell className="tabular text-right font-semibold"><Money value={r.amount} /></TableCell>
                         {canEdit && <TableCell className="pr-4 text-right">{rowMenu(r)}</TableCell>}
@@ -358,6 +411,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                           <p className="truncate text-xs text-muted-foreground">
                             {r.paid_by ? `${t(cfg.paidByLabel)}: ${nameOf(r.paid_by)}` : ""}
                             {r.note ? `${r.paid_by ? " · " : ""}${r.note}` : ""}
+                            {splitBadge(r)}
                           </p>
                         </div>
                         <span className="tabular text-sm font-semibold"><Money value={r.amount} /></span>
@@ -408,17 +462,22 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
         <ExpenseFormDialog
           kind={kind}
           cycle={cycle}
-          members={members.filter((m) => m.status === "active")}
+          members={members.filter((m) => m.status === "active" || groupPayers.has(m.id))}
           open={formOpen}
           onOpenChange={setFormOpen}
           expense={editing}
+          group={editingGroup}
         />
       )}
       <ConfirmDialog
         open={!!deleting}
         onOpenChange={(o) => !o && setDeleting(null)}
         title={t(`${cfg.ns}.deleteConfirmTitle` as TKey)}
-        description={t(`${cfg.ns}.deleteConfirm` as TKey)}
+        description={
+          deletingGroup.length > 1
+            ? `${t("bazar.deleteSplit", { count: deletingGroup.length })} ${t(`${cfg.ns}.deleteConfirm` as TKey)}`
+            : t(`${cfg.ns}.deleteConfirm` as TKey)
+        }
         confirmLabel={t("common.delete")}
         destructive
         pending={busy}

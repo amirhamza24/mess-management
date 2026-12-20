@@ -282,6 +282,8 @@ model FoodExpense {
   description      String?
   amount           Decimal      @db.Decimal(12, 2)
   note             String?
+  /// Shared by the rows of one bazar split between several payers (null = single buyer).
+  split_group      String?
   created_at       DateTime     @default(now())
   updated_at       DateTime     @updatedAt
 
@@ -289,6 +291,7 @@ model FoodExpense {
   payer Member?      @relation(fields: [paid_by], references: [id], onDelete: SetNull)
 
   @@index([monthly_cycle_id, date])
+  @@index([split_group])
   @@map("food_expenses")
 }
 

@@ -118,6 +118,43 @@ export const foodExpenseSchema = z.object({
   note: optionalText(),
 })
 
+/**
+ * One bazar with its payers: the total plus each payer's share. Saved as one
+ * food expense per payer (linked by split_group), so accounting stays unchanged.
+ * The server accepts one payer too (a split entry edited back to a single buyer).
+ */
+export const bazarEntrySchema = z
+  .object({
+    date: isoDateSchema,
+    category: z.enum(FOOD_CATEGORIES, { message: "validation.required" }),
+    description: optionalText(200),
+    amount: amountSchema,
+    note: optionalText(),
+    payers: z
+      .array(z.object({ paid_by: z.string().min(1, "validation.buyerRequired"), amount: amountSchema }))
+      .min(1, "validation.splitMin"),
+  })
+  .superRefine((v, ctx) => {
+    const seen = new Set<string>()
+    v.payers.forEach((p, i) => {
+      if (p.paid_by && seen.has(p.paid_by)) {
+        ctx.addIssue({ code: "custom", path: ["payers", i, "paid_by"], message: "validation.buyerDuplicate" })
+      }
+      seen.add(p.paid_by)
+    })
+    const paisa = (n: number) => Math.round(n * 100)
+    const sum = v.payers.reduce((s, p) => s + (Number.isFinite(p.amount) ? paisa(p.amount) : 0), 0)
+    if (Number.isFinite(v.amount) && sum !== paisa(v.amount)) {
+      ctx.addIssue({ code: "custom", path: ["amount"], message: "validation.splitMismatch" })
+    }
+  })
+
+/** The form's split mode: at least two payers. */
+export const splitBazarSchema = bazarEntrySchema.refine((v) => v.payers.length >= 2, {
+  path: ["payers"],
+  message: "validation.splitMin",
+})
+
 export const otherExpenseSchema = z.object({
   date: isoDateSchema,
   paid_by: z.string(),

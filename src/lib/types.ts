@@ -181,6 +181,8 @@ export interface FoodExpense {
   description: string | null
   amount: Num
   note: string | null
+  /** Same value on every row of a bazar split between several payers. */
+  split_group?: string | null
   created_at: string
 }
 

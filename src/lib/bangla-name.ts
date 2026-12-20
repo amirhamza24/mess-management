@@ -58,7 +58,12 @@ const WORDS: Record<string, string> = {
   sabbir: "সাব্বির",
   sakib: "সাকিব",
   shakib: "সাকিব",
-  ridoy: "রিদয়",
+  ridoy: "হৃদয়",
+  ridoi: "হৃদয়",
+  ridy: "হৃদয়",
+  hridoi: "হৃদয়",
+  hriday: "হৃদয়",
+  hridy: "হৃদয়",
   hridoy: "হৃদয়",
   joy: "জয়",
   shuvo: "শুভ",
@@ -223,5 +228,5 @@ const HAS_BANGLA = /[ঀ-৿]/
 /** Bangla spelling of an English name; text that is already Bangla is returned unchanged. */
 export function toBanglaName(name: string): string {
   if (!name || HAS_BANGLA.test(name)) return name
-  return name.replace(/[A-Za-z]+/g, word).replace(/ঃ./g, "ঃ")
+  return name.replace(/[A-Za-z]+/g, word).replace(/ঃ\./g, "ঃ")
 }
