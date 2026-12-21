@@ -13,6 +13,8 @@ export type ErrorCode =
   | "DUPLICATE"
   | "IN_USE"
   | "MONTH_CLOSED"
+  | "MONTH_NOT_CLOSED"
+  | "SETTLEMENT_MISMATCH"
   | "MONTH_EXISTS"
   | "DATE_OUTSIDE_MONTH"
   | "MEMBER_NOT_IN_MONTH"

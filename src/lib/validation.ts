@@ -173,6 +173,15 @@ export const paymentSchema = z.object({
   note: optionalText(),
 })
 
+export const settlementSchema = z.object({
+  member_id: z.string().min(1, "validation.required"),
+  kind: z.enum(["collect", "payout"]),
+  amount: amountSchema,
+  date: isoDateSchema,
+  payment_method: z.enum(PAYMENT_METHODS, { message: "validation.required" }),
+  note: optionalText(),
+})
+
 export const rentSchema = z.object({
   amount: nonNegativeAmountSchema,
   note: optionalText(),

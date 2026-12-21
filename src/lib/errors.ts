@@ -10,6 +10,8 @@ const CODES: Record<string, TKey> = {
   DUPLICATE: "errors.duplicate",
   IN_USE: "errors.inUse",
   MONTH_CLOSED: "errors.monthClosed",
+  MONTH_NOT_CLOSED: "errors.monthNotClosed",
+  SETTLEMENT_MISMATCH: "errors.settlementMismatch",
   MONTH_EXISTS: "errors.monthExists",
   DATE_OUTSIDE_MONTH: "errors.dateOutsideMonth",
   MEMBER_NOT_IN_MONTH: "errors.memberNotInMonth",

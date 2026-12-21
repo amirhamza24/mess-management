@@ -12,5 +12,6 @@ export const qk = {
   food: (cycleId: string) => ["food", cycleId] as const,
   other: (cycleId: string) => ["other", cycleId] as const,
   payments: (cycleId: string) => ["payments", cycleId] as const,
+  settlements: (cycleId: string) => ["settlements", cycleId] as const,
   rents: (cycleId: string) => ["rents", cycleId] as const,
 }

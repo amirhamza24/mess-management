@@ -198,6 +198,19 @@ export interface Payment {
   created_at: string
 }
 
+/** Money handed over after the month is closed (see lib/settlement.ts). */
+export interface Settlement {
+  id: string
+  monthly_cycle_id: string
+  member_id: string
+  kind: "collect" | "payout"
+  amount: Num
+  date: string
+  payment_method: PaymentMethod
+  note: string | null
+  created_at: string
+}
+
 export interface HouseRent {
   id: string
   monthly_cycle_id: string

@@ -1,9 +1,10 @@
 "use client"
 
 import { AnimatePresence, motion, type Variants } from "framer-motion"
-import { FileDown, PieChart, Receipt, ShoppingBasket, Users, type LucideIcon } from "lucide-react"
+import { FileDown, HandCoins, PieChart, Receipt, ShoppingBasket, Users, type LucideIcon } from "lucide-react"
 import { useState } from "react"
 import { DownloadMenu } from "@/components/common/download-menu"
+import { EmptyState } from "@/components/common/empty-state"
 import { ErrorState } from "@/components/common/error-state"
 import { FadeIn } from "@/components/common/motion"
 import { PageHeader } from "@/components/common/page-header"
@@ -13,20 +14,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsIndicator, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import type { TKey } from "@/i18n"
 import { useI18n } from "@/components/providers/i18n-provider"
-import { useCycleSummary } from "@/features/accounts/queries"
+import { settleLines, useCycleSummary, useSettlements } from "@/features/accounts/queries"
 import { MonthGate } from "@/features/cycles/month-gate"
 import { useMess } from "@/features/mess/mess-provider"
 import type { MonthlyCycle } from "@/lib/types"
 import { BazarHisabReport } from "./bazar-hisab-report"
 import { MemberReport } from "./member-report"
 import { ExpenseReportTable, MonthlyReportGrid } from "./report-sections"
+import { SettleUpReport } from "./settle-up-report"
 
-type Tab = "hisab" | "monthly" | "member" | "expense"
+type Tab = "hisab" | "monthly" | "member" | "settle" | "expense"
 
 const TABS: { value: Tab; icon: LucideIcon; label: TKey }[] = [
   { value: "hisab", icon: ShoppingBasket, label: "hisabReport.tab" },
   { value: "monthly", icon: PieChart, label: "reports.monthly" },
   { value: "member", icon: Users, label: "reports.member" },
+  { value: "settle", icon: HandCoins, label: "settleUp.title" },
   { value: "expense", icon: Receipt, label: "reports.expense" },
 ]
 
@@ -66,6 +69,7 @@ function ReportsContent({ cycle }: { cycle: MonthlyCycle }) {
     setTab(next)
   }
   const summary = useCycleSummary(cycle.id)
+  const settlements = useSettlements(cycle)
   const month = monthName(cycle.year, cycle.month)
 
   return (
@@ -111,7 +115,7 @@ function ReportsContent({ cycle }: { cycle: MonthlyCycle }) {
               >
                 <CardHeader className="flex flex-row items-center justify-between gap-3 border-b py-4">
                   <div className="grid gap-1">
-                    <CardTitle>{tab === "hisab" ? t("hisabReport.title") : t(`reports.${tab}`)}</CardTitle>
+                    <CardTitle>{t(tab === "hisab" ? "hisabReport.title" : tab === "settle" ? "settleUp.title" : `reports.${tab}`)}</CardTitle>
                     <CardDescription>{month}</CardDescription>
                   </div>
                   {tab === "member" && (
@@ -124,6 +128,14 @@ function ReportsContent({ cycle }: { cycle: MonthlyCycle }) {
                     <DownloadMenu
                       filename={`hisab-${cycle.year}-${String(cycle.month).padStart(2, "0")}`}
                       sheet={(ref) => <BazarHisabReport ref={ref} s={summary.data} messName={mess.name} month={month} className="w-[1100px]" />}
+                    />
+                  )}
+                  {tab === "settle" && cycle.status === "closed" && settlements.data && (
+                    <DownloadMenu
+                      filename={`settle-up-${cycle.year}-${String(cycle.month).padStart(2, "0")}`}
+                      sheet={(ref) => (
+                        <SettleUpReport ref={ref} lines={settleLines(summary.data.members, settlements.data)} messName={mess.name} month={month} className="w-[1100px]" />
+                      )}
                     />
                   )}
                 </CardHeader>
@@ -143,6 +155,18 @@ function ReportsContent({ cycle }: { cycle: MonthlyCycle }) {
                       <MemberReport s={summary.data} messName={mess.name} month={month} />
                     </div>
                   )}
+                  {tab === "settle" &&
+                    (cycle.status !== "closed" ? (
+                      <EmptyState icon={HandCoins} title={t("settleUp.reportNotClosed")} />
+                    ) : settlements.isPending ? (
+                      <TableSkeleton rows={6} cols={3} />
+                    ) : settlements.isError ? (
+                      <ErrorState error={settlements.error} onRetry={() => settlements.refetch()} />
+                    ) : (
+                      <div className="overflow-hidden rounded-b-xl">
+                        <SettleUpReport lines={settleLines(summary.data.members, settlements.data)} messName={mess.name} month={month} />
+                      </div>
+                    ))}
                   {tab === "expense" && <ExpenseReportTable s={summary.data} />}
                 </CardContent>
               </motion.div>

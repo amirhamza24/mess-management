@@ -17,6 +17,7 @@ import { useMess } from "@/features/mess/mess-provider"
 import type { CycleSummary, MonthlyCycle, SettlementRow } from "@/lib/types"
 import { MemberHisabDialog } from "./member-hisab-dialog"
 import { useCycleSummary } from "./queries"
+import { SettleUpCard } from "./settle-up"
 import { SettlementCard, SettlementTable } from "./settlement"
 
 export function AccountsPage() {
@@ -126,6 +127,9 @@ function AccountsBody({ summary: s, cycle }: { summary: CycleSummary; cycle: Mon
           </Card>
         </StaggerItem>
       </Stagger>
+
+      {/* WHO HAS PAID / RECEIVED — once the month is closed */}
+      {s.members.length > 0 && <SettleUpCard rows={s.members} cycle={cycle} />}
 
       {/* MEMBER FINAL SETTLEMENT */}
       <Card className="gap-0 p-0 shadow-xs">

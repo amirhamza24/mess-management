@@ -13,6 +13,7 @@ import type {
   OtherExpense,
   Payment,
   RosterMember,
+  Settlement,
 } from "@/lib/types"
 import { adminQueries } from "./admin-queries"
 import { cycleOfMess, getMembership, requireMess, requireMessManager } from "./context"
@@ -154,6 +155,14 @@ async function rents(cycleId: string): Promise<HouseRent[]> {
   return serialize(rows)
 }
 
+/** Money handed over after closing the month; like the hisab itself, visible to the whole mess. */
+async function settlements(cycleId: string): Promise<Settlement[]> {
+  const { mess } = await requireMess()
+  await cycleOfMess(cycleId, mess.id)
+  const rows = await db.settlement.findMany({ where: { monthly_cycle_id: cycleId }, orderBy: [{ date: "asc" }, { created_at: "asc" }] })
+  return serialize(rows) as Settlement[]
+}
+
 /** Full monthly accounting. Every member of the mess sees the full report (all member rows). */
 async function cycleSummary(cycleId: string): Promise<CycleSummary> {
   const ctx = await requireMess()
@@ -268,6 +277,7 @@ export const queries = {
   expenses,
   payments,
   rents,
+  settlements,
   cycleSummary,
   users,
   pendingCount,
