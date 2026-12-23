@@ -21,11 +21,13 @@ import { errorKey } from "@/lib/errors"
 import { updateMess } from "@/actions/mess"
 import { errOf } from "@/lib/api"
 import { messSchema } from "@/lib/validation"
+import { useInvalidToast } from "@/lib/use-invalid-toast"
 
 type Values = z.infer<typeof messSchema>
 
 export function SettingsPage() {
   const { t } = useI18n()
+  const { onInvalid } = useInvalidToast()
   const confirmSave = useConfirmSave()
   const { mess, isManager, refreshMess } = useMess()
   const form = useForm<Values>({
@@ -59,7 +61,7 @@ export function SettingsPage() {
           <CardDescription>{isManager ? t("settings.messInfoDesc") : t("settings.managerOnly")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
+          <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="grid grid-cols-1 gap-4" noValidate>
             <Field label={t("onboarding.messName")} htmlFor="s-name" error={errors.name?.message}>
               <Input id="s-name" disabled={!isManager} aria-invalid={!!errors.name} {...form.register("name")} />
             </Field>

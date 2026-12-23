@@ -31,6 +31,7 @@ import { createMember, updateMember } from "@/actions/members"
 import { errOf } from "@/lib/api"
 import type { MessMember } from "@/lib/types"
 import { memberSchema } from "@/lib/validation"
+import { useInvalidToast } from "@/lib/use-invalid-toast"
 
 type Values = z.infer<typeof memberSchema>
 
@@ -45,6 +46,7 @@ export function MemberFormDialog({
   member?: MessMember | null
 }) {
   const { t, monthName } = useI18n()
+  const { onInvalid } = useInvalidToast()
   const confirmSave = useConfirmSave()
   const { mess, cycle, refreshMess } = useMess()
   const queryClient = useQueryClient()
@@ -107,7 +109,7 @@ export function MemberFormDialog({
           <DialogTitle>{t(isEdit ? "members.edit" : "members.add")}</DialogTitle>
           <DialogDescription>{mess.name}</DialogDescription>
         </DialogHeader>
-        <form id="member-form" onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
+        <form id="member-form" onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="grid grid-cols-1 gap-4" noValidate>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={t("members.nameEn")} htmlFor="m-name" error={errors.full_name?.message}>
               <Input id="m-name" placeholder={t("auth.placeholderName")} aria-invalid={!!errors.full_name} {...form.register("full_name")} />

@@ -33,6 +33,7 @@ import { errOf } from "@/lib/api"
 import type { MonthlyCycle, Payment, PaymentPurpose } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { paymentSchema } from "@/lib/validation"
+import { useInvalidToast } from "@/lib/use-invalid-toast"
 
 type Values = z.input<typeof paymentSchema>
 
@@ -53,6 +54,7 @@ export function PaymentFormDialog({
   preset?: { memberId?: string; purpose?: PaymentPurpose; amount?: number }
 }) {
   const { localName, t, monthName } = useI18n()
+  const { onInvalid, toastError } = useInvalidToast()
   const confirmSave = useConfirmSave()
   const invalidate = useInvalidateCycle()
   const isEdit = !!payment
@@ -89,6 +91,7 @@ export function PaymentFormDialog({
     const values = paymentSchema.parse(raw)
     if (!isDateInMonth(values.date, cycle.year, cycle.month)) {
       form.setError("date", { message: "validation.dateInMonth" })
+      toastError("validation.dateInMonth")
       return
     }
     confirmSave(async () => {
@@ -110,7 +113,7 @@ export function PaymentFormDialog({
           <DialogTitle>{t(isEdit ? "payments.edit" : "payments.add")}</DialogTitle>
           <DialogDescription>{monthName(cycle.year, cycle.month)}</DialogDescription>
         </DialogHeader>
-        <form id="payment-form" onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
+        <form id="payment-form" onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="grid grid-cols-1 gap-4" noValidate>
           <Field label={t("common.member")} htmlFor="p-member" error={errors.member_id?.message}>
             <Controller
               control={form.control}

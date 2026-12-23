@@ -30,6 +30,7 @@ import { errOf } from "@/lib/api"
 import { errorKey } from "@/lib/errors"
 import { messSchema } from "@/lib/validation"
 import { SetupShell } from "./setup-shell"
+import { useInvalidToast } from "@/lib/use-invalid-toast"
 
 type Values = z.infer<typeof messSchema>
 const EASE = [0.16, 1, 0.3, 1] as const
@@ -37,6 +38,7 @@ const EASE = [0.16, 1, 0.3, 1] as const
 /** First-run experience for users without a mess: welcome → form → confirm → pending. */
 export function CreateMess({ userName }: { userName: string }) {
   const { t } = useI18n()
+  const { onInvalid } = useInvalidToast()
   const router = useRouter()
   const [step, setStep] = useState<"intro" | "form">("intro")
   const [confirming, setConfirming] = useState<Values | null>(null)
@@ -139,7 +141,7 @@ export function CreateMess({ userName }: { userName: string }) {
                   <p className="text-sm text-muted-foreground">{t("messes.formDesc")}</p>
                 </div>
               </div>
-              <form onSubmit={form.handleSubmit((v) => setConfirming(v))} className="grid grid-cols-1 gap-4" noValidate>
+              <form onSubmit={form.handleSubmit((v) => setConfirming(v), onInvalid)} className="grid grid-cols-1 gap-4" noValidate>
                 <Field label={`${t("messes.name")} *`} htmlFor="mess-name" error={errors.name?.message}>
                   <Input id="mess-name" autoFocus placeholder={t("messes.namePlaceholder")} aria-invalid={!!errors.name} {...form.register("name")} />
                 </Field>

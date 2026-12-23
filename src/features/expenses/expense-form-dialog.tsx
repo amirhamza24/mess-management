@@ -36,6 +36,7 @@ import { cn } from "@/lib/utils"
 import { splitBazarSchema } from "@/lib/validation"
 import { EXPENSE_KINDS, type ExpenseKind } from "./config"
 import type { ExpenseRow } from "./queries"
+import { useInvalidToast } from "@/lib/use-invalid-toast"
 
 type Payer = { paid_by: string; amount: string }
 type Values = z.input<typeof EXPENSE_KINDS.food.schema> & { split: boolean; payers: Payer[] }
@@ -64,6 +65,7 @@ export function ExpenseFormDialog({
   group?: ExpenseRow[]
 }) {
   const { localName, t, monthName, money } = useI18n()
+  const { onInvalid, toastError } = useInvalidToast()
   const confirmSave = useConfirmSave()
   const cfg = EXPENSE_KINDS[kind]
   const invalidate = useInvalidateCycle()
@@ -153,6 +155,7 @@ export function ExpenseFormDialog({
   const onSubmit = (raw: Values) => {
     if (!isDateInMonth(raw.date, cycle.year, cycle.month)) {
       form.setError("date", { message: "validation.dateInMonth" })
+      toastError("validation.dateInMonth")
       return
     }
     // The resolver output drops the "split" flag, so read it from the form.
@@ -203,7 +206,7 @@ export function ExpenseFormDialog({
           <DialogTitle>{t(`${cfg.ns}.${isEdit ? "edit" : "add"}` as TKey)}</DialogTitle>
           <DialogDescription>{monthName(cycle.year, cycle.month)}</DialogDescription>
         </DialogHeader>
-        <form id="expense-form" onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
+        <form id="expense-form" onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="grid grid-cols-1 gap-4" noValidate>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={t("common.date")} htmlFor="e-date" error={errors.date?.message}>
               <Controller

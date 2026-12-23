@@ -31,6 +31,7 @@ import type { MonthlyCycle, Settlement, SettlementRow } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { settlementSchema } from "@/lib/validation"
 import { settleLines, useSettlements, type SettleLine } from "./queries"
+import { useInvalidToast } from "@/lib/use-invalid-toast"
 
 /** `entry` is set when an existing entry is being edited; `left` is the most that can be entered. */
 type Target = { row: SettlementRow; kind: SettlementKind; left: number; entry?: Settlement }
@@ -293,6 +294,7 @@ function SettlementDialog({
   refresh: () => Promise<unknown>
 }) {
   const { t, localName, money, monthName } = useI18n()
+  const { onInvalid, toastError } = useInvalidToast()
   const confirmSave = useConfirmSave()
   const form = useForm<Values>({ resolver: zodResolver(settlementSchema) as never })
   const { errors } = form.formState
@@ -320,6 +322,7 @@ function SettlementDialog({
     const { entry } = target
     if (Number(values.amount) > target.left + 0.001) {
       form.setError("amount", { message: "errors.settlementMismatch" })
+      toastError("errors.settlementMismatch")
       return
     }
     confirmSave(
@@ -347,7 +350,7 @@ function SettlementDialog({
             {shown && ` · ${t(shown.entry ? "settleUp.upTo" : "settleUp.left", { amount: money(shown.left) })}`}
           </DialogDescription>
         </DialogHeader>
-        <form id="settlement-form" onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
+        <form id="settlement-form" onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="grid grid-cols-1 gap-4" noValidate>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label={t("common.amount")} htmlFor="s-amount" error={errors.amount?.message} hint={t("settleUp.maxHint")}>
               <div className="relative">

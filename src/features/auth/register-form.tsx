@@ -20,11 +20,13 @@ import { registerSchema } from "@/lib/validation"
 import { cn } from "@/lib/utils"
 import { AuthCard } from "./auth-shell"
 import { MessPicker } from "./mess-picker"
+import { useInvalidToast } from "@/lib/use-invalid-toast"
 
 type Values = z.infer<typeof registerSchema>
 
 export function RegisterForm() {
   const { t } = useI18n()
+  const { onInvalid } = useInvalidToast()
   const router = useRouter()
   const [sentTo, setSentTo] = useState<string | null>(null)
 
@@ -91,7 +93,7 @@ export function RegisterForm() {
         </>
       }
     >
-      <form onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
+      <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="grid grid-cols-1 gap-4" noValidate>
         <Field label={t("auth.fullName")} htmlFor="fullName" error={errors.fullName?.message}>
           <Input
             id="fullName"

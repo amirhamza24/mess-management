@@ -54,6 +54,7 @@ import { errorKey } from "@/lib/errors"
 import { qk } from "@/lib/query-keys"
 import type { AppUser, UserStatus } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { useInvalidToast } from "@/lib/use-invalid-toast"
 
 type Filter = "pending" | "approved" | "blocked" | "all"
 type Pending = { kind: "reject" | "suspend" | "delete"; user: AppUser } | null
@@ -408,6 +409,7 @@ export function UsersPage() {
 function ResetPasswordDialog({ user, onClose }: { user: AppUser | null; onClose: () => void }) {
   const { t } = useI18n()
   const confirmSave = useConfirmSave()
+  const { toastError } = useInvalidToast()
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | undefined>()
   const [pending, setPending] = useState(false)
@@ -420,7 +422,10 @@ function ResetPasswordDialog({ user, onClose }: { user: AppUser | null; onClose:
 
   const submit = () => {
     if (!user) return
-    if (password.length < 8) return setError("validation.passwordMin")
+    if (password.length < 8) {
+      setError("validation.passwordMin")
+      return void toastError("validation.passwordMin")
+    }
     confirmSave(persist, {
       title: t("confirm.resetPasswordTitle", { name: user.name }),
       description: t("users.resetPasswordDesc"),

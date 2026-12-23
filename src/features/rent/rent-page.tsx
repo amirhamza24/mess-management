@@ -51,6 +51,7 @@ import { errOf, query } from "@/lib/api"
 import type { HouseRent, MonthlyCycle } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { rentSchema } from "@/lib/validation"
+import { useInvalidToast } from "@/lib/use-invalid-toast"
 
 type RentStatus = "paid" | "partial" | "unpaid"
 
@@ -284,6 +285,7 @@ type RentValues = z.input<typeof rentSchema>
 
 function EditRentDialog({ cycle, rent, name, onClose }: { cycle: MonthlyCycle; rent: HouseRent | null; name: string; onClose: () => void }) {
   const { t } = useI18n()
+  const { onInvalid } = useInvalidToast()
   const confirmSave = useConfirmSave()
   const invalidate = useInvalidateCycle()
   const form = useForm<RentValues>({ resolver: zodResolver(rentSchema), defaultValues: { amount: "", note: "" } })
@@ -310,7 +312,7 @@ function EditRentDialog({ cycle, rent, name, onClose }: { cycle: MonthlyCycle; r
           <DialogTitle>{t("rent.editRent")}</DialogTitle>
           <DialogDescription>{name}</DialogDescription>
         </DialogHeader>
-        <form id="rent-form" onSubmit={form.handleSubmit(onSubmit)} className="grid grid-cols-1 gap-4" noValidate>
+        <form id="rent-form" onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="grid grid-cols-1 gap-4" noValidate>
           <Field label={t("rent.rentAmount")} htmlFor="r-amount" error={errors.amount?.message}>
             <div className="relative">
               <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground">৳</span>

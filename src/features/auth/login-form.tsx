@@ -19,11 +19,13 @@ import type { TKey } from "@/i18n";
 import { errorKey } from "@/lib/errors";
 import { loginSchema } from "@/lib/validation";
 import { AuthCard, AuthRow } from "./auth-shell";
+import { useInvalidToast } from "@/lib/use-invalid-toast";
 
 type Values = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
   const { t } = useI18n();
+  const { onInvalid } = useInvalidToast();
   const router = useRouter();
   const params = useSearchParams();
 
@@ -83,7 +85,7 @@ export function LoginForm() {
         </div>
       )}
       <form
-        onSubmit={form.handleSubmit(onSubmit)}
+        onSubmit={form.handleSubmit(onSubmit, onInvalid)}
         className="grid grid-cols-1 gap-4"
         noValidate
       >
