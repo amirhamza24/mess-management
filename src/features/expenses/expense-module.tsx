@@ -4,6 +4,7 @@ import { Money } from "@/components/common/animated-number"
 import { Calculator, Hash, Info, LayoutGrid, MoreHorizontal, Pencil, Plus, ShoppingBasket, Trash2, Users, Wallet } from "lucide-react"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
+import { DownloadMenu } from "@/components/common/download-menu"
 import { ConfirmDialog } from "@/components/common/confirm-dialog"
 import { EmptyState } from "@/components/common/empty-state"
 import { ErrorState } from "@/components/common/error-state"
@@ -31,10 +32,11 @@ import { errorKey } from "@/lib/errors"
 import { toNumber } from "@/lib/format"
 import { deleteExpense } from "@/actions/records"
 import { errOf } from "@/lib/api"
-import type { MonthlyCycle } from "@/lib/types"
+import type { FoodExpense, MonthlyCycle } from "@/lib/types"
 import { MESS_FUND } from "@/lib/constants"
 import { cn } from "@/lib/utils"
 import { EXPENSE_KINDS, type ExpenseKind } from "./config"
+import { BazarListReport } from "./bazar-list-report"
 import { ExpenseFormDialog } from "./expense-form-dialog"
 import { useExpenses, type ExpenseRow } from "./queries"
 
@@ -74,9 +76,9 @@ const TONES = [
 ]
 
 function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycle }) {
-  const { t, money, num, date: fmtDate, weekday } = useI18n()
+  const { t, money, num, date: fmtDate, weekday, monthName } = useI18n()
   const cfg = EXPENSE_KINDS[kind]
-  const { canEdit, isManager } = useMess()
+  const { canEdit, isManager, mess } = useMess()
   const nameOf = useMemberNames()
   const invalidate = useInvalidateCycle()
   const query = useExpenses(kind, cycle.id)
@@ -285,27 +287,46 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_18rem]">
-        <Card className="gap-0 p-0 shadow-xs">
-          <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="grid grid-cols-2 gap-2 sm:flex">
+        <Card className="@container gap-0 p-0 shadow-xs">
+          {/* Sized by the card, not the screen: the category sidebar makes it narrow on laptops. */}
+          <div className="flex flex-col gap-3 border-b p-4 @2xl:flex-row @2xl:items-center @2xl:justify-between">
+            <div className="grid grid-cols-2 gap-2 @2xl:flex">
               <SimpleSelect
                 value={category}
                 onChange={setCategory}
                 options={[{ value: "", label: t("common.all") }, ...cfg.categories.map((c) => ({ value: c, label: catLabel(c) }))]}
-                className="sm:w-44"
+                className="@2xl:w-44"
               />
               <SimpleSelect
                 value={buyer}
                 onChange={setBuyer}
                 options={buyerOptions}
-                className="sm:w-48"
+                className="@2xl:w-48"
               />
             </div>
-            {canEdit && (
-              <Button onClick={openAdd}>
-                <Plus /> {t(`${cfg.ns}.add` as TKey)}
-              </Button>
-            )}
+            <div className="flex items-center gap-2 *:flex-1 @2xl:*:flex-none">
+              {kind === "food" && filtered.length > 0 && (
+                <DownloadMenu
+                  size="default"
+                  filename={`bazar-${cycle.year}-${String(cycle.month).padStart(2, "0")}`}
+                  sheet={(ref) => (
+                    <BazarListReport
+                      ref={ref}
+                      rows={filtered as FoodExpense[]}
+                      messName={mess.name}
+                      month={monthName(cycle.year, cycle.month)}
+                      filter={[category && catLabel(category), buyerOptions.find((o) => o.value === buyer && buyer)?.label].filter(Boolean).join(" · ")}
+                      className="w-[1100px]"
+                    />
+                  )}
+                />
+              )}
+              {canEdit && (
+                <Button onClick={openAdd}>
+                  <Plus /> {t(`${cfg.ns}.add` as TKey)}
+                </Button>
+              )}
+            </div>
           </div>
 
           {query.isPending ? (
@@ -338,7 +359,7 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                     <TableHead>{t("common.category")}</TableHead>
                     <TableHead>{t("common.description")}</TableHead>
                     <TableHead>{t(cfg.paidByLabel)}</TableHead>
-                    <TableHead>{t("common.note")}</TableHead>
+                    <TableHead>{t(kind === "food" ? "bazar.list" : "common.note")}</TableHead>
                     <TableHead className="text-right">{t("common.amount")}</TableHead>
                     {canEdit && <TableHead className="w-12 pr-4" />}
                   </TableRow>
@@ -368,7 +389,9 @@ function ExpenseContent({ kind, cycle }: { kind: ExpenseKind; cycle: MonthlyCycl
                           {r.paid_by ? nameOf(r.paid_by) : kind === "food" ? t("bazar.messFund") : "—"}
                           {splitBadge(r)}
                         </TableCell>
-                        <TableCell className="max-w-40 truncate text-muted-foreground">{r.note || "—"}</TableCell>
+                        <TableCell className="max-w-56 text-muted-foreground">
+                          <span title={r.note ?? undefined} className="line-clamp-2 whitespace-pre-line">{r.note || "—"}</span>
+                        </TableCell>
                         <TableCell className="tabular text-right font-semibold"><Money value={r.amount} /></TableCell>
                         {canEdit && <TableCell className="pr-4 text-right">{rowMenu(r)}</TableCell>}
                       </TableRow>

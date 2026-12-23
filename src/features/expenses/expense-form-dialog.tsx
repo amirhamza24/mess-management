@@ -435,9 +435,15 @@ export function ExpenseFormDialog({
           <Field label={t("common.description")} htmlFor="e-desc" optional error={errors.description?.message}>
             <Input id="e-desc" placeholder={t(cfg.placeholder)} {...form.register("description")} />
           </Field>
-          <Field label={t("common.note")} htmlFor="e-note" optional error={errors.note?.message}>
-            <Textarea id="e-note" rows={2} {...form.register("note")} />
-          </Field>
+          {kind === "food" ? (
+            <Field label={t("bazar.list")} htmlFor="e-note" error={errors.note?.message}>
+              <Textarea id="e-note" rows={4} placeholder={t("bazar.listPlaceholder")} aria-invalid={!!errors.note} {...form.register("note")} />
+            </Field>
+          ) : (
+            <Field label={t("common.note")} htmlFor="e-note" optional error={errors.note?.message}>
+              <Textarea id="e-note" rows={2} {...form.register("note")} />
+            </Field>
+          )}
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isSubmitting}>

@@ -8,6 +8,8 @@ export const BD_PHONE = /^(?:\+?88)?01[3-9]\d{8}$/
 
 const text = (max = 120) => z.string().trim().max(max, "validation.tooLong")
 const optionalText = (max = 500) => text(max)
+/** What was bought, required on every bazar entry. */
+const bazarList = () => text(2000).min(1, "validation.bazarListRequired")
 
 export const emailSchema = z.string().trim().min(1, "validation.required").pipe(z.email("validation.email"))
 
@@ -115,7 +117,7 @@ export const foodExpenseSchema = z.object({
   category: z.enum(FOOD_CATEGORIES, { message: "validation.required" }),
   description: optionalText(200),
   amount: amountSchema,
-  note: optionalText(),
+  note: bazarList(),
 })
 
 /**
@@ -129,7 +131,7 @@ export const bazarEntrySchema = z
     category: z.enum(FOOD_CATEGORIES, { message: "validation.required" }),
     description: optionalText(200),
     amount: amountSchema,
-    note: optionalText(),
+    note: bazarList(),
     payers: z
       .array(z.object({ paid_by: z.string().min(1, "validation.buyerRequired"), amount: amountSchema }))
       .min(1, "validation.splitMin"),
